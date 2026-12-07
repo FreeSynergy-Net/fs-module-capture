@@ -4,8 +4,8 @@ Version = tag.
 
 ## 0.0.1
 
-Working version, read only: no taking of pictures through the service. `fs-capture-service` only shows the pictures that are already in the capture folder (`capture.list`, `tiles@1.1.0`). Pictures are taken with the command line `fs-capture`, which is not part of the module package. The host cannot use the module yet: it needs the capability keys of `fs-interfaces` 0.5.4, which is not published yet; until then it refuses the command set.
-- Auf Deutsch: Arbeitsfassung, nur lesend: über den Dienst werden keine Bilder aufgenommen. `fs-capture-service` zeigt nur die Bilder, die schon im Aufnahme-Ordner liegen. Aufgenommen wird mit der Kommandozeile `fs-capture`, die nicht im module package steckt. Der Host kann das module noch nicht benutzen: er braucht die Schlüssel aus `fs-interfaces` 0.5.4, das noch nicht veröffentlicht ist; bis dahin weist er den Befehlssatz ab.
+Working version, read only: no taking of pictures through the service. `fs-capture-service` only shows the pictures that are already in the capture folder (`capture.list`, `tiles@1.1.0`). Pictures are taken with the command line `fs-capture`, which is not part of the module package. The host needs `fs-interfaces` 0.5.4 or newer (capability keys `capture` and `capture.list`); a host built with an older version refuses the command set.
+- Auf Deutsch: Arbeitsfassung, nur lesend: über den Dienst werden keine Bilder aufgenommen. `fs-capture-service` zeigt nur die Bilder, die schon im Aufnahme-Ordner liegen. Aufgenommen wird mit der Kommandozeile `fs-capture`, die nicht im module package steckt. Der Host braucht `fs-interfaces` 0.5.4 oder neuer (Schlüssel `capture` und `capture.list`); ein mit einer älteren Version gebauter Host weist den Befehlssatz ab.
 
 - `fs-capture`: a whole screen without `--full-screen` is refused for consent also in a build without the feature `xcap`
   (it answered "no capture backend" first). The consent rule is unchanged.
@@ -32,4 +32,3 @@ Working version, read only: no taking of pictures through the service. `fs-captu
 ### Open (not decided in this repository)
 - Name of the screenshot program (`captures`?) - user question 1, ENTSCHEID-form.md.
 - Frontend binding (frontend only selects forms the module offers) - user question 2.
-- Capability keys `capture` and `capture.list`: on the main branch of fs-interfaces (0.5.4), not published; the host needs that version.
