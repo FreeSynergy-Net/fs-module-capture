@@ -23,22 +23,26 @@ provides = ["capture.screens", "capture.windows", "capture.shot", "capture.list"
 modules = []
 
 # Command set capture@0.1 (namespace id, version per command set; major = a command is removed).
+# Two ways in: the command line `fs-capture` has all six commands; the HOST gets only what the service answers.
+# `capture.shot` stays out of the host set: it needs the consent of `consent.rs` and a way to ask which window, and the host
+# has neither. `screens`, `windows`, `delete`, `zip` stay out of the first slice.
 [commands]
-set = "capture@0.1"
+set = "capture@0.0.1"
 file = "catalog/commands.json"
-ids = ["capture.screens", "capture.windows", "capture.shot", "capture.list", "capture.delete", "capture.zip"]
+ids = ["capture.list"]
 
-# Forms the data can be shown in (ENTSCHEID-form.md section 3 and 6, item 2). Only names, no expressions.
-# The session list (index.tsv) has the fields: nr, time_utc, kind, title, app, width, height, file.
-# The pictures are PNG files in the session folder. The form `tiles@1` (picture tiles; blocks tile-grid/file-tile)
-# is named in ENTSCHEID-form.md; its channels are OPEN until the form catalog (fs-interfaces) defines them,
-# so there is no `map` here. Do not invent channel names in this repository.
+# The service (crate fs-capture-service): read only, built without a screen source, folder
+# $XDG_DATA_HOME/freesynergy/modules/capture/ (the command line writes there with `--dir`).
+[service]
+binary = "fs-capture-service"
+
+# Forms the data can be shown in: declared in catalog/forms.json (tiles@1.1.0, type Capture).
 [[form]]
 name = "tiles"
-version = "1"
+version = "1.1.0"
 type = "Capture"
 shows = "capture list (one tile per screenshot: picture, title, time)"
-map = "OPEN (channels of tiles@1 not yet defined in the form catalog)"
+file = "catalog/forms.json"
 
 # Data package (ENTSCHEID-form.md section 6, item 3): one page with tiles@1, start through fs-starter.
 # The program name, the frontend binding and the start entry are OPEN (user questions 1 and 2 in ENTSCHEID-form.md).

@@ -45,7 +45,11 @@ Minimierte Fenster werden abgelehnt. Unter Wayland werden Fenster und Bildschirm
 Compositor kann Pixel anderer Programme enthalten. Kein Netz, keine Telemetrie; Ausgaben landen
 nur in dem Ordner, den du nennst.
 
-Einzelheiten, Build-Pakete und der Befehlssatz `capture@0.1`: siehe [README.md](README.md).
+Der Dienst `fs-capture-service` (für `fs-starter`) liest nur: Er listet die Aufnahmen in
+`$XDG_DATA_HOME/freesynergy/modules/capture/` und gibt ihre Bilder heraus. Aufnehmen oder löschen kann er nicht. Damit
+Aufnahmen dort erscheinen: `fs-capture shot --title <Text> --dir ~/.local/share/freesynergy/modules/capture`.
+
+Einzelheiten, Build-Pakete und die Befehle: siehe [README.md](README.md).
 
 ## Lizenz
 

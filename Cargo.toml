@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-module-capture", "crates/fs-module-capture-cli"]
+members = ["crates/fs-module-capture", "crates/fs-module-capture-cli", "crates/fs-capture-service"]
 
 [workspace.package]
 version = "0.0.1"

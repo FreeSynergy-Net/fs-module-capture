@@ -3,7 +3,7 @@
 //! Pattern: Repository – one folder as the store of the captures.
 
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use crate::consent::FullScreenConsent;
@@ -15,6 +15,9 @@ use crate::png_io::encode_png;
 use crate::source::{CaptureSource, ScreenId, WindowId};
 use crate::time::{Clock, SystemClock};
 use crate::zipper::bundle_zip;
+
+/// The largest picture [`Session::picture`] hands out.
+pub const MAX_PICTURE_BYTES: u64 = 64 * 1024 * 1024;
 
 /// A capture session bound to one folder. All output goes only into this folder.
 pub struct Session {
@@ -168,6 +171,30 @@ impl Session {
             }
         }
         Ok(entry)
+    }
+
+    /// The PNG bytes of one listed capture. Only a file the list names, with a name this session
+    /// writes (no folder part), that is a plain file (no link) of at most [`MAX_PICTURE_BYTES`].
+    ///
+    /// # Errors
+    ///
+    /// `UnknownCapture` when the list does not name such a file or it is not a plain file of that
+    /// size; `Io` when it cannot be read.
+    pub fn picture(&self, file: &str) -> Result<Vec<u8>> {
+        let unknown = || CaptureError::new(ErrorCode::UnknownCapture, "no such picture");
+        if !is_session_file_name(file) || !self.entries.iter().any(|e| e.file == file) {
+            return Err(unknown());
+        }
+        let path = self.dir.join(file);
+        let meta = fs::symlink_metadata(&path).map_err(|_| unknown())?;
+        if !meta.file_type().is_file() || meta.len() > MAX_PICTURE_BYTES {
+            return Err(unknown());
+        }
+        let mut bytes = Vec::new();
+        fs::File::open(&path)?
+            .take(MAX_PICTURE_BYTES)
+            .read_to_end(&mut bytes)?;
+        Ok(bytes)
     }
 
     /// Bundles all captures and the list into a ZIP at `target`.

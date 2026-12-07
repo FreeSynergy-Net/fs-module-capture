@@ -1,0 +1,26 @@
+[
+  {
+    "name": "tiles",
+    "version": "1.1.0",
+    "type": "Capture",
+    "map": {
+      "items": "Capture",
+      "label": "title",
+      "preview": "file",
+      "kind": "kind",
+      "time": "time",
+      "order": "nr",
+      "facts": ["app_name", "width", "height"]
+    },
+    "fields": {
+      "title": "text",
+      "file": "image",
+      "kind": "text",
+      "time": "date-time",
+      "nr": "number",
+      "app_name": "text",
+      "width": "number",
+      "height": "number"
+    }
+  }
+]

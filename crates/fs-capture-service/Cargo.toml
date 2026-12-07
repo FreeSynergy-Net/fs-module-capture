@@ -1,0 +1,31 @@
+[package]
+name = "fs-capture-service"
+description = "The capture module as a service of FreeSynergy: serves the screenshots of the person's capture folder as a form source (read only; it takes no pictures). Built with help from Claude (AI)."
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+edition = "2024"
+rust-version = "1.89"
+publish = ["freesynergy"]
+
+[lib]
+name = "fs_capture_service"
+
+[[bin]]
+name = "fs-capture-service"
+path = "src/main.rs"
+
+[dependencies]
+# Without default features: no `xcap`, so this program has no code that can read a screen.
+fs-module-capture = { path = "../fs-module-capture", version = "0.0.1", default-features = false }
+fs-interfaces = { version = "0.5", registry = "freesynergy" }
+fs-rpc = { version = "0.4", registry = "freesynergy" }
+fs-types = { version = "0.1", registry = "freesynergy" }
+capnp = "0.27"
+
+[dev-dependencies]
+fs-module = { version = "0.5", registry = "freesynergy" }
+serde_json = "1"
+tempfile = "3"
+capnp-rpc = "0.27"
+tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

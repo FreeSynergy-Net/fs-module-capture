@@ -39,7 +39,7 @@ pub use image::Image;
 pub use index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
 pub use naming::{capture_file_name, slug, MAX_SLUG_LEN};
 pub use png_io::encode_png;
-pub use session::Session;
+pub use session::{Session, MAX_PICTURE_BYTES};
 pub use source::{CaptureSource, ScreenId, ScreenInfo, WindowId, WindowInfo};
 pub use time::{Clock, FixedClock, SystemClock, UtcTime};
 #[cfg(feature = "xcap")]

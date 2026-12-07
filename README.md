@@ -60,8 +60,14 @@ libglvnd-devel clang-devel`. Tools for listing and capturing windows on X11: `xd
 
 ## Manifest
 
-`module.toml` says what the package offers (command set `capture@0.1`, `catalog/commands.json`), what it needs and which form shows its
-data (`tiles@1`). Open and not decided here: the program name, the frontend binding and the channels of `tiles@1`; see `CHANGELOG.md`.
+`module.toml` says what the package offers, what it needs and which form shows its data (`catalog/forms.json`, `tiles@1.1.0`).
+
+## Service
+
+`fs-capture-service` is what the host (`fs-starter`) talks to (contract `FormSource` over fs-rpc, one process per person, only
+the same OS user). It is **read only** and built without a screen source: it lists the screenshots of
+`$XDG_DATA_HOME/freesynergy/modules/capture/`, hands out their PNG bytes and takes, changes or deletes nothing. To make
+pictures show up there, name that folder: `fs-capture shot --title <text> --dir ~/.local/share/freesynergy/modules/capture`.
 
 ## Privacy
 
@@ -79,9 +85,8 @@ No network, no telemetry. Output goes only into the folder you name.
 
 MIT OR Apache-2.0.
 
-## Command set `capture@0.1`
+## Command sets
 
-`catalog/commands.json` describes the command set of this module (data only, no code): ids with
-namespace (`capture.shot`), version SemVer (major = a command is removed), access per command,
-and a help entry per command (en + de). Commands act only on the module's own contract and
-with the rights of the person.
+The command line has `screens`, `windows`, `shot`, `list`, `delete` and `zip`. `catalog/commands.json` is the set the host gets
+from the service; it holds only `capture.list`. `capture.shot` is not offered there: it needs the consent above and a way to ask
+which window.

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- New crate `fs-capture-service` (version 0.0.1): the read-only form source for the host (`tiles@1.1.0` with picture bytes,
+  `capture.list`), built without `xcap`. New `Session::picture` and `MAX_PICTURE_BYTES`. `catalog/forms.json`,
+  `catalog/settings.toml`, `texts/`, `metainfo.xml`, `release.yml`.
+- `catalog/commands.json` is now the set of the host (version `0.0.1`, only `capture.list`); the command line keeps all commands.
 - xcap 0.9.10 -> 0.9.11.
 - Moved from the repository `fs-capture` (main 94edaadc) into `fs-module-capture`; crates `fs-capture` -> `fs-module-capture`,
   `fs-capture-cli` -> `fs-module-capture-cli`. The command stays `fs-capture`. Entries below are the history of the source.
@@ -18,5 +22,4 @@
 ### Open (not decided in this repository)
 - Name of the screenshot program (`captures`?) - user question 1, ENTSCHEID-form.md.
 - Frontend binding (frontend only selects forms the module offers) - user question 2.
-- Channels of the form `tiles@1`: the form catalog lives in fs-interfaces; until it defines them `module.toml` has no `map`.
-- Contract id and the form catalog entry itself (fs-interfaces, not here).
+- Capability keys `capture` and `capture.list` in fs-interfaces: until they are there the host refuses the command set.
