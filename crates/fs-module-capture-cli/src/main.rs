@@ -32,7 +32,10 @@ fn main() -> ExitCode {
     };
     let mut out = std::io::stdout().lock();
     let mut warn = std::io::stderr().lock();
-    let result = source().and_then(|s| run::run(&inv, s.as_ref(), &mut out, &mut warn));
+    // Consent first: the refusal is the same whatever backend is built in.
+    let result = run::consent(&inv)
+        .and_then(|()| source())
+        .and_then(|s| run::run(&inv, s.as_ref(), &mut out, &mut warn));
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {

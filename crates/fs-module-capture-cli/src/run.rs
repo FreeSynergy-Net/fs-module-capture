@@ -15,6 +15,18 @@ fn io(e: std::io::Error) -> CaptureError {
     CaptureError::new(ErrorCode::Io, e.to_string())
 }
 
+fn whole_screen(command: &Command) -> bool {
+    matches!(command, Command::Shot(Target::Primary | Target::Screen(_)))
+}
+
+/// Refuses a whole screen without consent. Asked before a backend, a folder or a screen is touched.
+pub fn consent(inv: &Invocation) -> Result<(), CaptureError> {
+    if whole_screen(&inv.command) {
+        inv.full_screen.require()?;
+    }
+    Ok(())
+}
+
 /// Runs one command. Output goes to `out`, warnings to `warn`; errors are returned.
 pub fn run(
     inv: &Invocation,
@@ -49,10 +61,9 @@ pub fn run(
             Ok(())
         }
         Command::Shot(target) => {
-            let whole_screen = matches!(target, Target::Primary | Target::Screen(_));
-            if whole_screen {
-                // Refuse before anything else is looked up or opened.
-                inv.full_screen.require()?;
+            // Refuse before anything else is looked up or opened.
+            consent(inv)?;
+            if whole_screen(&inv.command) {
                 writeln!(warn, "warning: {FULL_SCREEN_WARNING}").map_err(io)?;
             }
             let mut session = Session::open(&inv.dir)?;
