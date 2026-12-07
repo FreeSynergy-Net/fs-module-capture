@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+repository.workspace = true
 description = "Take screenshots of screens and windows into a session folder and bundle them as a ZIP. Built with help from Claude (AI)."
 readme = "../../README.md"
 keywords = ["screenshot", "capture", "zip"]

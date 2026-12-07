@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+repository.workspace = true
 description = "Command line for fs-module-capture: screenshots of screens and windows, collected in a folder and bundled as ZIP. Built with help from Claude (AI)."
 
 [[bin]]

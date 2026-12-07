@@ -5,6 +5,11 @@ delete them, and bundle everything as one ZIP. Windows and Linux.
 
 Built with help from Claude (AI).
 
+Deutsch: [README.de.md](README.de.md).
+
+This is the module of FreeSynergy for screen contents. The code was moved here unchanged from the
+repository `fs-capture`; the command is still called `fs-capture`.
+
 Two crates:
 
 - `fs-module-capture` - the library. The picture source is the trait `CaptureSource`; the `xcap`

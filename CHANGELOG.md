@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Moved from the repository `fs-capture` (main 94edaadc) into `fs-module-capture`; crates `fs-capture` -> `fs-module-capture`,
+  `fs-capture-cli` -> `fs-module-capture-cli`. The command stays `fs-capture`. Entries below are the history of the source.
+- CI: shared gates of `fs-tool-release` (Linux and Windows callers); the real-binary run lives in `evidence.yml`.
 - Privacy: a whole screen (`shot --primary`, `shot --screen <id>`) is captured only with the explicit flag `--full-screen`.
   Without it: exit code 1, error `E_FULL_SCREEN_NOT_CONFIRMED` (why, and how: `shot --window` / `--title`), nothing captured.
   With it: warning on stderr. Library: new type `FullScreenConsent` (default `Denied`); `Session::add_screen` takes it
