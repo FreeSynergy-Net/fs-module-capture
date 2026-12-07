@@ -15,6 +15,8 @@ jobs:
       # `name` is the HOST module name (RPM = fs-module-capture), not the repo name; `binaries` is exactly the one service.
       name: capture
       binaries: fs-capture-service
+      # The command `fs-capture` is not part of a module package (open: which package installs it).
+      ignore-binaries: fs-capture
       cargo-package: fs-capture-service
       # One binary only (the service, built without `xcap`: it cannot read a screen). Linux only for now.
       macos: false

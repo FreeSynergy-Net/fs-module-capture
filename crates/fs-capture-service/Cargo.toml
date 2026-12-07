@@ -7,6 +7,7 @@ repository.workspace = true
 edition = "2024"
 rust-version = "1.89"
 publish = ["freesynergy"]
+authors = ["FreeSynergy <support@freesynergy.net>"]
 
 [lib]
 name = "fs_capture_service"
