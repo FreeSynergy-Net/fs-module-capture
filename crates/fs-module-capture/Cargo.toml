@@ -17,7 +17,7 @@ xcap = ["dep:xcap"]
 [dependencies]
 png = "=0.18.1"
 zip = { version = "=9.8.1", default-features = false, features = ["deflate"] }
-xcap = { version = "=0.9.10", optional = true }
+xcap = { version = "=0.9.11", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

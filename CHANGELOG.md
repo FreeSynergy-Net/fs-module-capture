@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- xcap 0.9.10 -> 0.9.11.
 - Moved from the repository `fs-capture` (main 94edaadc) into `fs-module-capture`; crates `fs-capture` -> `fs-module-capture`,
   `fs-capture-cli` -> `fs-module-capture-cli`. The command stays `fs-capture`. Entries below are the history of the source.
 - CI: shared gates of `fs-tool-release` (Linux and Windows callers); the real-binary run lives in `evidence.yml`.

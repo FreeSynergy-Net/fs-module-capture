@@ -46,7 +46,7 @@ by any spreadsheet. File names never contain raw window titles (ASCII slug, max 
 no `..`, no reserved Windows names). The ZIP contains only the files named in the list, with
 relative names and fixed timestamps, so bundling the same session twice gives identical bytes.
 
-## Limits (xcap 0.9.10, read from its source)
+## Limits (read from the source of xcap 0.9.10; not re-read for 0.9.11)
 
 See the notes in the report of the project: minimized windows are refused with `E_WINDOW_MINIMIZED`;
 under Wayland only the screen can be captured (through the GNOME Shell or portal or wlroots
