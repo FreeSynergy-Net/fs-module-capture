@@ -1,10 +1,10 @@
-# Module manifest of fs-capture (description of what the package says about itself; no code).
+# Module manifest of fs-module-capture (description of what the package says about itself; no code).
 # Pattern: blueprint of fs-tasks (scaffold.toml, schema 2) and ENTSCHEID-form.md section 3/6.
 # Only what is decided is filled in. Open points are marked OPEN and are not decided here.
 schema = 2
 
 [module]
-name = "fs-capture"
+name = "fs-module-capture"
 version = "0.0.1"
 kind = "standard"
 summary = { en = "Screenshots of screens and windows", de = "Bildschirm- und Fensteraufnahmen" }

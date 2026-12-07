@@ -1,4 +1,4 @@
-# fs-capture
+# fs-module-capture
 
 Take screenshots of whole screens or single windows into a session folder, look at them,
 delete them, and bundle everything as one ZIP. Windows and Linux.
@@ -7,10 +7,10 @@ Built with help from Claude (AI).
 
 Two crates:
 
-- `fs-capture` - the library. The picture source is the trait `CaptureSource`; the `xcap`
+- `fs-module-capture` - the library. The picture source is the trait `CaptureSource`; the `xcap`
   adapter (feature `xcap`, default) is one implementation, `FakeSource` gives fixed pictures
   for tests. No type of the backend crate is part of the API.
-- `fs-capture-cli` - the command line `fs-capture`.
+- `fs-module-capture-cli` - the command line `fs-capture`.
 
 ```
 fs-capture screens                  # list screens

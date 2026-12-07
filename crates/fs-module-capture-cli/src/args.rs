@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use fs_capture::FullScreenConsent;
+use fs_module_capture::FullScreenConsent;
 
 /// What to capture.
 #[derive(Debug, PartialEq, Eq)]

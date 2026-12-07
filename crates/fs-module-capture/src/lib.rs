@@ -6,8 +6,8 @@
 //! delivers fixed pictures for tests. No type of the backend appears in this API.
 //!
 //! ```
-//! use fs_capture::{FakeSource, CaptureSource, FullScreenConsent, Session};
-//! # let dir = std::env::temp_dir().join(format!("fs-capture-doc-{}", std::process::id()));
+//! use fs_module_capture::{FakeSource, CaptureSource, FullScreenConsent, Session};
+//! # let dir = std::env::temp_dir().join(format!("fs-module-capture-doc-{}", std::process::id()));
 //! let source = FakeSource::standard();
 //! let mut session = Session::open(&dir).unwrap();
 //! let primary = source.primary_screen().unwrap();

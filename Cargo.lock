@@ -391,7 +391,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-capture"
+name = "fs-module-capture"
 version = "0.0.1"
 dependencies = [
  "png",
@@ -401,10 +401,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-capture-cli"
+name = "fs-module-capture-cli"
 version = "0.0.1"
 dependencies = [
- "fs-capture",
+ "fs-module-capture",
  "tempfile",
 ]
 

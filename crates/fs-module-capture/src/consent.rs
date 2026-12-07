@@ -29,7 +29,7 @@ pub enum FullScreenConsent {
 ///
 /// ```compile_fail
 /// // Cannot be built by hand: the field is private.
-/// let _ = fs_capture::ScreenPermit { _private: () };
+/// let _ = fs_module_capture::ScreenPermit { _private: () };
 /// ```
 #[derive(Debug)]
 pub struct ScreenPermit {

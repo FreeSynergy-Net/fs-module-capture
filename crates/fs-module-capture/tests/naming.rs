@@ -1,4 +1,4 @@
-use fs_capture::{capture_file_name, slug, MAX_SLUG_LEN};
+use fs_module_capture::{capture_file_name, slug, MAX_SLUG_LEN};
 
 #[test]
 fn slug_keeps_simple_text() {

@@ -1,7 +1,7 @@
 use std::fs;
 use std::io::Read;
 
-use fs_capture::{
+use fs_module_capture::{
     parse_index, CaptureSource, ErrorCode, FakeSource, FixedClock, FullScreenConsent, ScreenId,
     Session, UtcTime, WindowId, INDEX_FILE,
 };
@@ -81,8 +81,8 @@ fn png_is_valid() {
 fn titles_with_tabs_and_newlines_survive_the_list() {
     let d = tempfile::tempdir().unwrap();
     let mut s = session(d.path());
-    let img = fs_capture::Image::solid(2, 2, [1, 2, 3, 255]).unwrap();
-    s.add_image(fs_capture::Kind::Window, "a\tb\nc\\d", "x\ty", &img)
+    let img = fs_module_capture::Image::solid(2, 2, [1, 2, 3, 255]).unwrap();
+    s.add_image(fs_module_capture::Kind::Window, "a\tb\nc\\d", "x\ty", &img)
         .unwrap();
     let again = session(d.path());
     assert_eq!(again.entries()[0].title, "a\tb\nc\\d");

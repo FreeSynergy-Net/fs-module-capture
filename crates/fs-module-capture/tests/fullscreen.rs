@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use fs_capture::{
+use fs_module_capture::{
     CaptureSource, ErrorCode, FakeSource, FullScreenConsent, Image, Result, ScreenId, ScreenInfo,
     ScreenPermit, Session, WindowId, WindowInfo,
 };

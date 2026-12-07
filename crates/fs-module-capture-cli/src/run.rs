@@ -2,7 +2,7 @@
 
 use std::io::Write;
 
-use fs_capture::{
+use fs_module_capture::{
     CaptureError, CaptureSource, ErrorCode, ScreenId, Session, WindowId, FULL_SCREEN_WARNING,
 };
 
@@ -97,7 +97,7 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fs_capture::{FakeSource, FullScreenConsent};
+    use fs_module_capture::{FakeSource, FullScreenConsent};
     use std::path::PathBuf;
 
     fn go_with(

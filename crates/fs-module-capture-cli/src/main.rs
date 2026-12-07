@@ -5,17 +5,17 @@ mod run;
 
 use std::process::ExitCode;
 
-use fs_capture::{CaptureError, CaptureSource};
+use fs_module_capture::{CaptureError, CaptureSource};
 
 #[cfg(feature = "xcap")]
 fn source() -> Result<Box<dyn CaptureSource>, CaptureError> {
-    Ok(Box::new(fs_capture::XcapSource))
+    Ok(Box::new(fs_module_capture::XcapSource))
 }
 
 #[cfg(not(feature = "xcap"))]
 fn source() -> Result<Box<dyn CaptureSource>, CaptureError> {
     Err(CaptureError::new(
-        fs_capture::ErrorCode::Backend,
+        fs_module_capture::ErrorCode::Backend,
         "this build has no capture backend (built without feature `xcap`)",
     ))
 }
