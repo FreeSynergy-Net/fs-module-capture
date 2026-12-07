@@ -8,7 +8,21 @@ permissions:
   attestations: write
   packages: write
 jobs:
+  # No package while the service build carries screen code (the same job as in check.yml).
+  no-screen-code:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@861752404b42445a6107981bcaed69bd666cf794
+        with:
+          cache: "false"
+      - run: scripts/ci-no-screen-code.sh
   release:
+    needs: no-screen-code
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@2a63db92f5f04c45a3e512978aa65ad78ad143f0
     with:
       kind: module

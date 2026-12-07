@@ -13,3 +13,14 @@ jobs:
     with:
       # Linux build libraries for xcap (the list proven in fs-capture)
       apt-packages: "pkg-config libclang-dev libwayland-dev libpipewire-0.3-dev libspa-0.2-dev libxcb1-dev libxcb-randr0-dev libdbus-1-dev libegl-dev libgbm-dev"
+  # The shipped service must not carry screen code (review R1). The same job stands before the release in release.yml.
+  no-screen-code:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@861752404b42445a6107981bcaed69bd666cf794
+        with:
+          cache: "false"
+      - run: scripts/ci-no-screen-code.sh

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Review R1-R3: CI and the release are red when `xcap` is in the service build (`scripts/ci-no-screen-code.sh`);
+  `Session::picture` opens without following a link and asks the open file for type and size; tests for the three refusals.
 - New crate `fs-capture-service` (version 0.0.1): the read-only form source for the host (`tiles@1.1.0` with picture bytes,
   `capture.list`), built without `xcap`. New `Session::picture` and `MAX_PICTURE_BYTES`. `catalog/forms.json`,
   `catalog/settings.toml`, `texts/`, `metainfo.xml`, `release.yml`.

@@ -24,6 +24,7 @@ mod fake;
 mod image;
 mod index;
 mod naming;
+mod no_follow;
 mod png_io;
 mod session;
 mod source;

@@ -11,6 +11,7 @@ use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
 use crate::index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
 use crate::naming::{capture_file_name, is_session_file_name};
+use crate::no_follow::open_no_follow;
 use crate::png_io::encode_png;
 use crate::source::{CaptureSource, ScreenId, WindowId};
 use crate::time::{Clock, SystemClock};
@@ -175,25 +176,28 @@ impl Session {
 
     /// The PNG bytes of one listed capture. Only a file the list names, with a name this session
     /// writes (no folder part), that is a plain file (no link) of at most [`MAX_PICTURE_BYTES`].
+    /// The file is opened once, without following a link; type and size are asked of the open file.
     ///
     /// # Errors
     ///
-    /// `UnknownCapture` when the list does not name such a file or it is not a plain file of that
-    /// size; `Io` when it cannot be read.
+    /// `UnknownCapture` when the list does not name such a file, it cannot be opened or it is not
+    /// a plain file of that size; `Io` when the open file cannot be read.
     pub fn picture(&self, file: &str) -> Result<Vec<u8>> {
         let unknown = || CaptureError::new(ErrorCode::UnknownCapture, "no such picture");
         if !is_session_file_name(file) || !self.entries.iter().any(|e| e.file == file) {
             return Err(unknown());
         }
-        let path = self.dir.join(file);
-        let meta = fs::symlink_metadata(&path).map_err(|_| unknown())?;
-        if !meta.file_type().is_file() || meta.len() > MAX_PICTURE_BYTES {
+        let open = open_no_follow(&self.dir.join(file)).map_err(|_| unknown())?;
+        let meta = open.metadata()?;
+        if !meta.is_file() || meta.len() > MAX_PICTURE_BYTES {
             return Err(unknown());
         }
+        // one byte more than allowed: a file that grew since the check is refused, not cut
         let mut bytes = Vec::new();
-        fs::File::open(&path)?
-            .take(MAX_PICTURE_BYTES)
-            .read_to_end(&mut bytes)?;
+        open.take(MAX_PICTURE_BYTES + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_PICTURE_BYTES {
+            return Err(unknown());
+        }
         Ok(bytes)
     }
 
