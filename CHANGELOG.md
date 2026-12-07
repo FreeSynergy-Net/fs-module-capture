@@ -7,6 +7,8 @@ Version = tag.
 Working version, read only: no taking of pictures through the service. `fs-capture-service` only shows the pictures that are already in the capture folder (`capture.list`, `tiles@1.1.0`). Pictures are taken with the command line `fs-capture`, which is not part of the module package. The host cannot use the module yet: it needs the capability keys of `fs-interfaces` 0.5.4, which is not published yet; until then it refuses the command set.
 - Auf Deutsch: Arbeitsfassung, nur lesend: über den Dienst werden keine Bilder aufgenommen. `fs-capture-service` zeigt nur die Bilder, die schon im Aufnahme-Ordner liegen. Aufgenommen wird mit der Kommandozeile `fs-capture`, die nicht im module package steckt. Der Host kann das module noch nicht benutzen: er braucht die Schlüssel aus `fs-interfaces` 0.5.4, das noch nicht veröffentlicht ist; bis dahin weist er den Befehlssatz ab.
 
+- `fs-capture`: a whole screen without `--full-screen` is refused for consent also in a build without the feature `xcap`
+  (it answered "no capture backend" first). The consent rule is unchanged.
 - Review R1-R3: CI and the release are red when `xcap` is in the service build (`scripts/ci-no-screen-code.sh`);
   `Session::picture` opens without following a link and asks the open file for type and size; tests for the three refusals.
 - New crate `fs-capture-service` (version 0.0.1): the read-only form source for the host (`tiles@1.1.0` with picture bytes,
