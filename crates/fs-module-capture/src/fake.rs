@@ -1,4 +1,6 @@
 //! A source with fixed pictures: for tests and demos without a real screen.
+//!
+//! Pattern: Strategy – one exchangeable `CaptureSource` with fixed pictures.
 
 use crate::consent::ScreenPermit;
 use crate::error::{CaptureError, ErrorCode, Result};
@@ -15,6 +17,7 @@ pub struct FakeSource {
 
 impl FakeSource {
     /// A source with two screens (1 = primary) and three windows (3 is minimized).
+    #[must_use]
     pub fn standard() -> Self {
         let screen = |id: u64, primary: bool| ScreenInfo {
             id: ScreenId(id),
@@ -43,11 +46,13 @@ impl FakeSource {
     }
 
     /// A source with your own lists.
+    #[must_use]
     pub fn new(screens: Vec<ScreenInfo>, windows: Vec<WindowInfo>) -> Self {
         FakeSource { screens, windows }
     }
 }
 
+#[allow(clippy::cast_possible_truncation)] // the value is below 256
 fn colour(id: u64, base: u8) -> [u8; 4] {
     [base, (id % 256) as u8, 128, 255]
 }

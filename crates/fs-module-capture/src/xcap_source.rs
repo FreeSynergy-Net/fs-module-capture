@@ -1,4 +1,6 @@
 //! Adapter for the `xcap` crate (feature `xcap`). No xcap type leaves this file.
+//!
+//! Pattern: Adapter – the `xcap` crate behind the `CaptureSource` port.
 
 use crate::consent::ScreenPermit;
 use crate::error::{window_list_error, CaptureError, ErrorCode, Result};

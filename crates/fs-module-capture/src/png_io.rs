@@ -1,9 +1,15 @@
 //! PNG encoding (one responsibility: image to bytes).
+//!
+//! Pattern: Adapter – the `png` crate behind our own image type.
 
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
 
 /// Encodes an image as 8-bit RGBA PNG.
+///
+/// # Errors
+///
+/// `Png` when the encoder fails.
 pub fn encode_png(image: &Image) -> Result<Vec<u8>> {
     let mut out = Vec::new();
     let png_err = |e: png::EncodingError| CaptureError::new(ErrorCode::Png, e.to_string());

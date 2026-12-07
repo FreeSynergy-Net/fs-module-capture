@@ -1,4 +1,6 @@
 //! ZIP bundling: only the files named in the list, relative names, fixed timestamps.
+//!
+//! Pattern: Adapter – the `zip` crate behind one function over the list.
 
 use std::fs;
 use std::io::{Cursor, Write};
@@ -11,6 +13,7 @@ use crate::error::{CaptureError, ErrorCode, Result};
 use crate::index::{format_index, Entry, INDEX_FILE};
 use crate::naming::is_session_file_name;
 
+#[allow(clippy::needless_pass_by_value)] // used as a `map_err` function
 fn zip_err(e: zip::result::ZipError) -> CaptureError {
     CaptureError::new(ErrorCode::Zip, e.to_string())
 }

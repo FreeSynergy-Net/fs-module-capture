@@ -8,6 +8,7 @@ use std::process::ExitCode;
 use fs_module_capture::{CaptureError, CaptureSource};
 
 #[cfg(feature = "xcap")]
+#[allow(clippy::unnecessary_wraps)] // same signature as the build without a backend
 fn source() -> Result<Box<dyn CaptureSource>, CaptureError> {
     Ok(Box::new(fs_module_capture::XcapSource))
 }

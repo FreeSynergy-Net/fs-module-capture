@@ -1,4 +1,6 @@
 //! Error type with stable codes.
+//!
+//! Pattern: Value Object – an error is an immutable stable code plus a message.
 
 use std::fmt;
 
@@ -37,6 +39,7 @@ pub enum ErrorCode {
 
 impl ErrorCode {
     /// Stable text code, for example `E_UNKNOWN_SCREEN`.
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             ErrorCode::Backend => "E_BACKEND",
@@ -74,11 +77,13 @@ impl CaptureError {
     }
 
     /// The stable code.
+    #[must_use]
     pub fn code(&self) -> ErrorCode {
         self.code
     }
 
     /// The message (English, for people).
+    #[must_use]
     pub fn message(&self) -> &str {
         &self.message
     }

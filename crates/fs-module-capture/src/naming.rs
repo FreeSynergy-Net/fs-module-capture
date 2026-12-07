@@ -1,4 +1,6 @@
 //! Safe file names. Window titles are untrusted text: they never become paths as they are.
+//!
+//! Pattern: Value Object – nearest fit; deviation: pure functions that build and check safe names, no own type.
 
 /// Longest slug taken from a title.
 pub const MAX_SLUG_LEN: usize = 40;
@@ -13,6 +15,7 @@ const RESERVED: [&str; 22] = [
 /// runs of `_` collapse, edges are trimmed, length is limited, empty becomes `untitled`,
 /// reserved Windows device names get a trailing `_`.
 /// The result never contains `.`, `/`, `\`, `:` or any of `<>"|?*`.
+#[must_use]
 pub fn slug(text: &str) -> String {
     let mut out = String::new();
     let mut last_sep = true;
@@ -40,12 +43,14 @@ pub fn slug(text: &str) -> String {
 }
 
 /// `0007_20261123T101500Z_window_notepad_notes_txt.png`
+#[must_use]
 pub fn capture_file_name(nr: u32, compact_time: &str, kind: &str, title: &str) -> String {
     format!("{nr:04}_{compact_time}_{kind}_{}.png", slug(title))
 }
 
 /// Is this a file name the session itself could have written (so it is safe to
 /// open inside the session folder)? Used when reading the index back.
+#[allow(clippy::case_sensitive_file_extension_comparisons)] // the session writes only lower-case `.png`; stricter is intended
 pub fn is_session_file_name(name: &str) -> bool {
     name.len() <= 120
         && name.ends_with(".png")

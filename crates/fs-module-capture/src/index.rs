@@ -3,6 +3,8 @@
 //! Format: tab-separated text, one line per capture, first line is the header.
 //! Inside a field, backslash, tab, line feed and carriage return are written as
 //! `\\`, `\t`, `\n`, `\r`. Any spreadsheet or text tool can read it.
+//!
+//! Pattern: Data Mapper – maps the entries to and from the lines of the list.
 
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::time::UtcTime;
@@ -23,6 +25,7 @@ pub enum Kind {
 
 impl Kind {
     /// `screen` or `window`.
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Kind::Screen => "screen",
@@ -86,6 +89,8 @@ fn unescape(s: &str) -> String {
 }
 
 /// Writes the whole list as text.
+#[allow(clippy::format_push_string)] // moved code, unchanged
+#[must_use]
 pub fn format_index(entries: &[Entry]) -> String {
     let mut out = String::from(HEADER);
     out.push('\n');
@@ -109,6 +114,7 @@ fn bad(line_no: usize, why: &str) -> CaptureError {
     CaptureError::new(ErrorCode::BadIndex, format!("line {line_no}: {why}"))
 }
 
+#[allow(clippy::many_single_char_names)] // date parts
 fn parse_time(s: &str) -> Option<UtcTime> {
     // Only our own format: YYYY-MM-DDTHH:MM:SSZ
     let b = s.as_bytes();
@@ -135,6 +141,10 @@ fn parse_time(s: &str) -> Option<UtcTime> {
 }
 
 /// Reads the list back. Damaged lines are an error, not silently skipped.
+///
+/// # Errors
+///
+/// `BadIndex` when the header or a line is damaged.
 pub fn parse_index(text: &str) -> Result<Vec<Entry>> {
     let mut lines = text.lines();
     if lines.next() != Some(HEADER) {

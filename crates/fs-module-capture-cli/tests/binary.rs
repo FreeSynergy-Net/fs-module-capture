@@ -22,7 +22,7 @@ fn whole_screen_without_flag_exits_1_with_stable_code() {
         assert_eq!(o.status.code(), Some(1));
         let err = String::from_utf8_lossy(&o.stderr);
         assert!(err.contains("error[E_FULL_SCREEN_NOT_CONFIRMED]"), "{err}");
-        assert!(o.stdout.is_empty());
+        assert_eq!(o.stdout, [] as [u8; 0]);
     }
     assert!(!dir.exists(), "nothing is created when refused");
 }

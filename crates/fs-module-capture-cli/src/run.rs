@@ -1,4 +1,6 @@
 //! Executes a command against a source; writes to the given output (testable).
+//!
+//! Pattern: Command – executes one parsed command against a source.
 
 use std::io::Write;
 
@@ -8,6 +10,7 @@ use fs_module_capture::{
 
 use crate::args::{Command, Invocation, Target};
 
+#[allow(clippy::needless_pass_by_value)] // used as a `map_err` function
 fn io(e: std::io::Error) -> CaptureError {
     CaptureError::new(ErrorCode::Io, e.to_string())
 }
@@ -153,7 +156,7 @@ mod tests {
         )
         .unwrap();
         assert!(out.starts_with("1\t"));
-        assert!(warn.is_empty());
+        assert_eq!(warn, "");
     }
 
     #[test]

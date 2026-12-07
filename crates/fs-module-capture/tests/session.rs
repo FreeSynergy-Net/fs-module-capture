@@ -1,3 +1,8 @@
+#![allow(
+    clippy::case_sensitive_file_extension_comparisons,
+    clippy::unnecessary_box_returns
+)] // moved tests, unchanged
+
 use std::fs;
 use std::io::Read;
 
@@ -118,8 +123,8 @@ fn error_cases() {
         ErrorCode::UnknownWindow
     );
     assert_eq!(src.window_by_title("TODO").unwrap().id, WindowId(2));
-    assert!(s.entries().is_empty());
-    assert!(png_files(d.path()).is_empty());
+    assert_eq!(s.entries(), []);
+    assert_eq!(png_files(d.path()), [] as [std::string::String; 0]);
 }
 
 #[test]
@@ -243,7 +248,7 @@ fn read_only_folder_is_an_error_and_leaves_no_entry() {
     // (As root the write would succeed; skip the check then.)
     if let Err(e) = r {
         assert_eq!(e.code(), ErrorCode::Io);
-        assert!(s.entries().is_empty());
+        assert_eq!(s.entries(), []);
     }
 }
 

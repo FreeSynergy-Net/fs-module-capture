@@ -1,4 +1,6 @@
 //! The picture source: what a backend has to offer.
+//!
+//! Pattern: Ports and Adapters – the port every picture backend implements.
 
 use crate::consent::ScreenPermit;
 use crate::error::{CaptureError, ErrorCode, Result};
@@ -50,15 +52,35 @@ pub struct WindowInfo {
 /// so the backend can be replaced (for example by a Wayland portal source).
 pub trait CaptureSource {
     /// Lists the screens.
+    ///
+    /// # Errors
+    ///
+    /// When the source cannot list the screens.
     fn screens(&self) -> Result<Vec<ScreenInfo>>;
     /// Lists the windows.
+    ///
+    /// # Errors
+    ///
+    /// When the source cannot list the windows.
     fn windows(&self) -> Result<Vec<WindowInfo>>;
     /// Captures one whole screen. Needs a [`ScreenPermit`] (only `FullScreenConsent::require` makes one).
+    ///
+    /// # Errors
+    ///
+    /// When the screen is unknown or cannot be captured.
     fn capture_screen(&self, id: ScreenId, permit: &ScreenPermit) -> Result<Image>;
     /// Captures one window.
+    ///
+    /// # Errors
+    ///
+    /// When the window is unknown or cannot be captured.
     fn capture_window(&self, id: WindowId) -> Result<Image>;
 
     /// The primary screen.
+    ///
+    /// # Errors
+    ///
+    /// `NoPrimaryScreen` when none is primary, or the error of `screens`.
     fn primary_screen(&self) -> Result<ScreenInfo> {
         self.screens()?
             .into_iter()
@@ -67,6 +89,10 @@ pub trait CaptureSource {
     }
 
     /// The screen with this id.
+    ///
+    /// # Errors
+    ///
+    /// `UnknownScreen` when no screen has this id, or the error of `screens`.
     fn screen_by_id(&self, id: ScreenId) -> Result<ScreenInfo> {
         self.screens()?
             .into_iter()
@@ -75,6 +101,10 @@ pub trait CaptureSource {
     }
 
     /// The window with this id.
+    ///
+    /// # Errors
+    ///
+    /// `UnknownWindow` when no window has this id, or the error of `windows`.
     fn window_by_id(&self, id: WindowId) -> Result<WindowInfo> {
         self.windows()?
             .into_iter()
@@ -84,6 +114,10 @@ pub trait CaptureSource {
 
     /// The single window whose title contains `text` (case-insensitive).
     /// Zero matches and several matches are errors.
+    ///
+    /// # Errors
+    ///
+    /// `UnknownWindow` or `AmbiguousWindow` for zero or several matches, or the error of `windows`.
     fn window_by_title(&self, text: &str) -> Result<WindowInfo> {
         let needle = text.to_lowercase();
         let mut hits: Vec<WindowInfo> = self

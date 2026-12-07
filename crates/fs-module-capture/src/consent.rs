@@ -38,6 +38,10 @@ pub struct ScreenPermit {
 
 impl FullScreenConsent {
     /// The permit with consent, otherwise `E_FULL_SCREEN_NOT_CONFIRMED` saying why and how to avoid it.
+    ///
+    /// # Errors
+    ///
+    /// `E_FULL_SCREEN_NOT_CONFIRMED` when the consent is not `Confirmed`.
     pub fn require(self) -> Result<ScreenPermit> {
         match self {
             FullScreenConsent::Confirmed => Ok(ScreenPermit { _private: () }),

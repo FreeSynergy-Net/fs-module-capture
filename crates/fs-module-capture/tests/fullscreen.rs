@@ -62,7 +62,7 @@ fn screen_without_consent_is_refused_and_never_captured() {
         0,
         "the source must not be asked for a picture"
     );
-    assert!(s.entries().is_empty());
+    assert_eq!(s.entries(), []);
 }
 
 #[test]

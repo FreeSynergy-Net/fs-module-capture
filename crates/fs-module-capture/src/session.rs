@@ -1,4 +1,6 @@
 //! A session: one folder with PNG files and the list `index.tsv`.
+//!
+//! Pattern: Repository – one folder as the store of the captures.
 
 use std::fs;
 use std::io::Write;
@@ -23,11 +25,19 @@ pub struct Session {
 
 impl Session {
     /// Opens the folder (created if missing) and reads its list.
+    ///
+    /// # Errors
+    ///
+    /// `Io` when the folder or a file cannot be read or written; `BadIndex` when the list is damaged.
     pub fn open(dir: impl Into<PathBuf>) -> Result<Self> {
         Session::open_with_clock(dir, Box::new(SystemClock))
     }
 
     /// Like `open`, with your own clock (tests).
+    ///
+    /// # Errors
+    ///
+    /// `Io` when the folder or a file cannot be read or written; `BadIndex` when the list is damaged.
     pub fn open_with_clock(dir: impl Into<PathBuf>, clock: Box<dyn Clock>) -> Result<Self> {
         let dir = dir.into();
         fs::create_dir_all(&dir)
@@ -46,17 +56,23 @@ impl Session {
     }
 
     /// The session folder.
+    #[must_use]
     pub fn dir(&self) -> &Path {
         &self.dir
     }
 
     /// The captures, in order of their numbers.
+    #[must_use]
     pub fn entries(&self) -> &[Entry] {
         &self.entries
     }
 
     /// Captures a whole screen and adds it. Refused with `E_FULL_SCREEN_NOT_CONFIRMED` unless
     /// `consent` is `Confirmed`; the source is then not asked for a picture.
+    ///
+    /// # Errors
+    ///
+    /// `E_FULL_SCREEN_NOT_CONFIRMED` without consent, an unknown screen, or an error of the source, the encoder or the folder.
     pub fn add_screen(
         &mut self,
         source: &dyn CaptureSource,
@@ -70,6 +86,10 @@ impl Session {
     }
 
     /// Captures a window and adds it. Minimized windows are refused.
+    ///
+    /// # Errors
+    ///
+    /// An unknown or minimized window, or an error of the source, the encoder or the folder.
     pub fn add_window(&mut self, source: &dyn CaptureSource, id: WindowId) -> Result<Entry> {
         let info = source.window_by_id(id)?;
         if info.minimized {
@@ -83,6 +103,10 @@ impl Session {
     }
 
     /// Adds a ready image (writes the PNG, then the list).
+    ///
+    /// # Errors
+    ///
+    /// `Io` when the folder or a file cannot be read or written; `Png` when the encoder fails.
     pub fn add_image(
         &mut self,
         kind: Kind,
@@ -121,6 +145,10 @@ impl Session {
     }
 
     /// Deletes capture number `nr` (file and list line).
+    ///
+    /// # Errors
+    ///
+    /// `UnknownCapture` when no capture has this number; `Io` when the folder or a file cannot be read or written.
     pub fn remove(&mut self, nr: u32) -> Result<Entry> {
         let pos = self
             .entries
@@ -144,6 +172,10 @@ impl Session {
 
     /// Bundles all captures and the list into a ZIP at `target`.
     /// An existing `target` is never overwritten.
+    ///
+    /// # Errors
+    ///
+    /// `Io` when the folder or a file cannot be read or written (also when `target` exists); `Zip` when bundling fails.
     pub fn bundle(&self, target: &Path) -> Result<()> {
         let bytes = bundle_zip(&self.dir, &self.entries)?;
         let mut f = fs::OpenOptions::new()

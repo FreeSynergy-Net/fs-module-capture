@@ -1,4 +1,6 @@
 //! UTC time without extra crates, and the clock behind it.
+//!
+//! Pattern: Value Object – a UTC instant; the `Clock` that makes it is a Strategy.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -10,16 +12,24 @@ pub struct UtcTime {
 
 impl UtcTime {
     /// From Unix seconds.
+    #[must_use]
     pub fn from_unix(unix_seconds: u64) -> Self {
         UtcTime { unix_seconds }
     }
 
     /// Unix seconds.
+    #[must_use]
     pub fn unix(self) -> u64 {
         self.unix_seconds
     }
 
     /// (year, month, day, hour, minute, second).
+    #[allow(
+        clippy::cast_possible_wrap,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )] // day and month are in calendar range, days of a u64 second count fit i64
+    #[must_use]
     pub fn parts(self) -> (i64, u32, u32, u32, u32, u32) {
         let days = (self.unix_seconds / 86_400) as i64;
         let rem = (self.unix_seconds % 86_400) as u32;
@@ -37,12 +47,14 @@ impl UtcTime {
     }
 
     /// `2026-11-23T10:15:00Z`
+    #[must_use]
     pub fn to_rfc3339(self) -> String {
         let (y, mo, d, h, mi, s) = self.parts();
         format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
     }
 
     /// `20261123T101500Z` (usable in file names).
+    #[must_use]
     pub fn to_compact(self) -> String {
         let (y, mo, d, h, mi, s) = self.parts();
         format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}Z")
@@ -63,8 +75,7 @@ impl Clock for SystemClock {
     fn now(&self) -> UtcTime {
         let secs = SystemTime::now()
             .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0);
+            .map_or(0, |d| d.as_secs());
         UtcTime::from_unix(secs)
     }
 }

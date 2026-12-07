@@ -1,4 +1,6 @@
 //! Command line parsing (no external parser: the grammar is tiny).
+//!
+//! Pattern: Interpreter – reads the tiny command grammar into one `Invocation`.
 
 use std::path::PathBuf;
 
@@ -109,8 +111,8 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     }
     Ok(Invocation {
         command,
-        dir,
         full_screen,
+        dir,
     })
 }
 
@@ -123,7 +125,7 @@ mod tests {
     use super::*;
 
     fn p(a: &[&str]) -> Result<Invocation, String> {
-        parse(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+        parse(&a.iter().map(|s| (*s).to_string()).collect::<Vec<_>>())
     }
 
     #[test]
