@@ -1,13 +1,14 @@
 //! The whole service over a real socket: list, picture bytes, and what it refuses.
 //!
-//! Pattern: Scenario test (the real `serve` in a thread, socket and folder in a temporary directory of this test).
+//! Pattern: Scenario test (the real program as a child process, socket and folder in a temporary directory of this test).
 #![cfg(unix)]
 
 use std::ffi::OsString;
 use std::path::Path;
+use std::process::Command;
 use std::time::{Duration, Instant};
 
-use fs_capture_service::{FORM_TILES, serve_command};
+use fs_capture_service::FORM_TILES;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_module_capture::{Image, Kind, Session};
 use fs_rpc::{connect, stop_server};
@@ -75,7 +76,10 @@ fn lists_and_hands_out_the_pictures_and_nothing_else() {
         "--data".into(),
         data.clone().into(),
     ];
-    let thread = std::thread::spawn(move || serve_command(args));
+    let mut service = Command::new(env!("CARGO_BIN_EXE_fs-capture-service"))
+        .args(args)
+        .spawn()
+        .unwrap();
     wait_for(&socket);
 
     let rt = tokio::runtime::Builder::new_current_thread()
@@ -114,6 +118,6 @@ fn lists_and_hands_out_the_pictures_and_nothing_else() {
         assert!(!refused(client, "capture.list").await);
         stop_server(&socket).await.unwrap();
     });
-    assert_eq!(thread.join().unwrap(), 0);
+    assert!(service.wait().unwrap().success());
     assert_eq!(Session::open(&data).unwrap().entries().len(), 1);
 }

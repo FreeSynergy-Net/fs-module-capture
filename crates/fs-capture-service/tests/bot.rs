@@ -1,13 +1,13 @@
 //! A bot connection gets no picture bytes and no `capture.list`, a person on the same folder does.
 //!
-//! Pattern: Specification test over the capability `CaptureService` hands a connection (in process, no socket).
+//! Pattern: Specification test over the capability the module hands a connection (in process, no socket).
 
 use capnp::capability::FromClientHook as _;
-use fs_capture_service::{COMMAND_LIST, CaptureService, PICTURE_FIELD};
+use fs_capture_service::{COMMAND_LIST, PICTURE_FIELD, build, device_owner};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::Actor;
 use fs_module_capture::{Image, Kind, Session};
-use fs_rpc::{Caller, PerConnection};
+use fs_rpc::{Caller, PerConnection, Start};
 
 async fn blob_answers(client: &form_source::Client, record: &str) -> bool {
     let mut request = client.blob_request();
@@ -39,7 +39,8 @@ fn a_bot_connection_gets_neither_blob_nor_list() {
     tokio::task::LocalSet::new().block_on(&rt, async {
         for (actor, may) in [(Actor::Person, true), (Actor::Bot, false)] {
             let mut service =
-                CaptureService::with_actor(dir.path().to_path_buf(), move |_: &Caller| actor);
+                build(&Start::new(dir.path(), move |_: &Caller| actor).with_owner(device_owner()))
+                    .unwrap();
             let client = service
                 .bootstrap(&Caller::new("1000", None))
                 .cast_to::<form_source::Client>();

@@ -2,20 +2,18 @@
 //!
 //! Pattern: Factory – `CaptureService` hands every connection fs-rpc accepts the `FormSource` of the one `Guarded<CaptureCore>`.
 //! The caller is read by the system (`SO_PEERCRED` on Unix); a connection whose caller the system does not tell is dropped by
-//! fs-rpc. Every admitted connection acts for the owner of the device.
+//! fs-rpc. Who the connection acts for and whether it is a person come from the ports of the composition root.
 
 use std::path::PathBuf;
 
-use fs_rpc::{
-    ActorOfConnection, Caller, CallerError, FixedPerson, Guarded, LOCAL_OWNER, OsUserIsPerson,
-    PerConnection, Ports,
-};
+use fs_rpc::{Caller, CallerError, Guarded, LOCAL_OWNER, PerConnection, Ports};
 use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 
 use crate::core::CaptureCore;
 use crate::rules::CaptureRules;
 
-/// The owner of this device (`fs_rpc::LOCAL_OWNER`): the captures carry no person, so the module `person` is not needed.
+/// The owner of this device (`fs_rpc::LOCAL_OWNER`): what the service binary puts into its start value, because the captures
+/// carry no person and so the service needs no module `person`. A linked program gives its own owner instead.
 ///
 /// # Panics
 /// Never: the constant of fs-rpc is an IRI.
@@ -28,31 +26,17 @@ pub fn device_owner() -> PersonRef {
     }
 }
 
-/// The service: one guarded core, one `FormSource` per connection.
+/// The service: one guarded core, one `FormSource` per connection. Made by [`build`](crate::build) only.
 pub struct CaptureService {
     guarded: Guarded<CaptureCore>,
 }
 
 impl CaptureService {
-    /// Serve the captures of `folder`.
-    ///
-    /// # Panics
-    /// Outside a `LocalSet` (as `Guarded::new`).
-    #[must_use]
-    pub fn new(folder: PathBuf) -> Self {
-        Self::with_actor(folder, OsUserIsPerson)
-    }
-
-    /// [`new`](Self::new) with another source of "person or bot" (a test that shows a bot is refused).
-    ///
-    /// # Panics
-    /// As [`new`](Self::new).
-    #[must_use]
-    pub fn with_actor(folder: PathBuf, actor: impl ActorOfConnection + 'static) -> Self {
-        let owner = device_owner();
-        let core = CaptureCore::new(folder, Box::new(CaptureRules::new(owner.clone())));
+    /// The captures of `folder`, which only `owner` may read. Outside a `LocalSet` this panics (as `Guarded::new`).
+    pub(crate) fn over(folder: PathBuf, owner: PersonRef, ports: Ports) -> Self {
+        let core = CaptureCore::new(folder, Box::new(CaptureRules::new(owner)));
         Self {
-            guarded: Guarded::new(core, Ports::new(actor, FixedPerson(owner))),
+            guarded: Guarded::new(core, ports),
         }
     }
 }

@@ -12,8 +12,8 @@ use std::path::PathBuf;
 
 use fs_interfaces::forms::parse_key;
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, ModuleCore,
-    ModuleRead, Page, PageQuery, Refusal, RightsRules, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
 use fs_interfaces::object::Stamped;
 use fs_module::{CommandKind, declaration, read_commands};
@@ -31,7 +31,7 @@ pub const SCOPE_ALL: &str = "all";
 /// The read command of `catalog/commands.json`.
 pub const COMMAND_LIST: &str = "capture.list";
 /// The installed declaration of the commands (generated from `commands.toml`).
-const COMMANDS: &str = include_str!("../../../catalog/commands.json");
+const COMMANDS: &str = include_str!("../data/commands.json");
 /// The most tiles of one page (and the page when the caller names no limit).
 pub const PAGE_MAX: u32 = 200;
 
@@ -173,11 +173,15 @@ impl ModuleCore for CaptureCore {
 
     async fn revert(
         &self,
-        _cx: &Context,
-        _change: &str,
+        _cleared: ClearedRevert<'_>,
         _step: StepRef,
         _at: Utc,
     ) -> Result<Applied, Refusal> {
         Err(refuse("not-revertible", 422, "this service writes nothing"))
+    }
+
+    /// This service records no change, so it can name the command of none.
+    async fn command_of(&self, _cx: &Context, _change: &str) -> Result<Option<String>, Refusal> {
+        Ok(None)
     }
 }

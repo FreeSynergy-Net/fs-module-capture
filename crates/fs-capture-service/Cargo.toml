@@ -16,17 +16,34 @@ name = "fs_capture_service"
 name = "fs-capture-service"
 path = "src/main.rs"
 
+[features]
+default = ["maker"]
+# `maker()` and `CaptureMaker`, for a program that links the module in (`default-features = false, features = ["maker"]`).
+maker = []
+
+[[test]]
+name = "start_value"
+required-features = ["maker"]
+
+[[test]]
+name = "packed_texts"
+required-features = ["maker"]
+
 [dependencies]
 # Without default features: no `xcap`, so this program has no code that can read a screen.
 fs-module-capture = { path = "../fs-module-capture", version = "0.0.1", default-features = false }
-fs-interfaces = { version = "0.5", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.0", registry = "freesynergy" }
 fs-rpc = { version = "0.5", registry = "freesynergy" }
 # `read_commands` + `declaration`: the module hands its installed `catalog/commands.json` to the wrapper.
-fs-module = { version = "0.5", registry = "freesynergy" }
+fs-module = { version = "0.6.0", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 capnp = "0.27"
 
 [dev-dependencies]
+# tests/packed_texts.rs: the packer of `fs-blueprint package module` and the loader a linked program reads the words with.
+fs-texts-pack = { git = "https://github.com/FreeSynergy-Net/fs-tool-release", rev = "d4eb70c626d126e06057d2fd66dd697a3b1e840e" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "777256ff4c00ecdc749a7ca67257786a845875a7", default-features = false }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "777256ff4c00ecdc749a7ca67257786a845875a7" }
 serde_json = "1"
 tempfile = "3"
 capnp-rpc = "0.27"

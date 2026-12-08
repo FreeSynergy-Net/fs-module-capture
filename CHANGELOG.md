@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## Unreleased
+
+- Contract 0.6.0: the module can be linked into a program (`maker()`, feature `maker`, over the one `build(start)`); it needs
+  the module `person` there, which gives the owner. The service binary still uses the owner of the device. `serve_command`
+  and `CaptureService::new`/`with_actor` are gone from the library.
+
 ## 0.0.1
 
 Working version, read only: no taking of pictures through the service. `fs-capture-service` only shows the pictures that are already in the capture folder (`capture.list`, `tiles@1.1.0`). Pictures are taken with the command line `fs-capture`, which is not part of the module package. The host needs `fs-interfaces` 0.5.4 or newer (capability keys `capture` and `capture.list`); a host built with an older version refuses the command set.

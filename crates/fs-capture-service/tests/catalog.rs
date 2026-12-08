@@ -8,7 +8,7 @@ use fs_module::{Access, CommandKind, declaration, read_commands};
 use fs_module_capture::{Entry, Kind, UtcTime};
 use serde_json::Value;
 
-const COMMANDS: &str = include_str!("../../../catalog/commands.json");
+const COMMANDS: &str = include_str!("../data/commands.json");
 const FORMS: &str = include_str!("../../../catalog/forms.json");
 
 #[test]
