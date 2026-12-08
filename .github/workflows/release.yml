@@ -3,6 +3,7 @@ name: release
 on:
   push: { tags: ["v*"] }
 permissions:
+  actions: read
   contents: write
   id-token: write
   attestations: write
@@ -25,7 +26,7 @@ jobs:
     needs: no-screen-code
     # At EVERY raise of this pin: re-read the build call of the shared release (cargo_build) and compare it with
     # scripts/ci-no-screen-code.sh. The proof "no screen code in the package" (review R1) depends on it.
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@2a63db92f5f04c45a3e512978aa65ad78ad143f0
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d4eb70c626d126e06057d2fd66dd697a3b1e840e
     with:
       kind: module
       # `name` is the HOST module name (RPM = fs-module-capture), not the repo name; `binaries` is exactly the one service.
