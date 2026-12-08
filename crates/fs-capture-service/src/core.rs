@@ -1,4 +1,4 @@
-//! The capture module as a `ModuleCore` for `fs_rpc::Guarded`: the form `tiles@1.1.0`, the picture bytes and `capture.list`.
+//! The capture module as `ModuleRead` + `ModuleCore` for `fs_rpc::Guarded`: the form `tiles@1.1.0`, the picture bytes and `capture.list`.
 //!
 //! Pattern: Adapter – binds `FormSource` (`page`, `blob`, `invoke`) to the Repository `Session` of `fs-module-capture`. The
 //! folder is read again at every call, so a picture taken meanwhile is there at the next read.
@@ -12,10 +12,13 @@ use std::path::PathBuf;
 
 use fs_interfaces::forms::parse_key;
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Invocation, ModuleCore, Page,
-    PageQuery, Refusal, RightsRules, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Declaration, ModuleCore,
+    ModuleRead, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
+use fs_interfaces::object::Stamped;
+use fs_module::{CommandKind, declaration, read_commands};
 use fs_module_capture::{CaptureError, ErrorCode, Session};
+use fs_types::Utc;
 
 use crate::rows::{PICTURE_FIELD, tile};
 
@@ -27,6 +30,8 @@ pub const FORM_TILES: &str = "tiles@1.1.0";
 pub const SCOPE_ALL: &str = "all";
 /// The read command of `catalog/commands.json`.
 pub const COMMAND_LIST: &str = "capture.list";
+/// The installed declaration of the commands (generated from `commands.toml`).
+const COMMANDS: &str = include_str!("../../../catalog/commands.json");
 /// The most tiles of one page (and the page when the caller names no limit).
 pub const PAGE_MAX: u32 = 200;
 
@@ -51,13 +56,23 @@ fn refusal_of(e: &CaptureError) -> Refusal {
 pub struct CaptureCore {
     folder: PathBuf,
     rules: Box<dyn RightsRules>,
+    declared: Declaration,
 }
 
 impl CaptureCore {
     /// The module over the captures in `folder`; `rules` say who may.
+    ///
+    /// # Panics
+    /// If the built-in `catalog/commands.json` is no complete declaration: the module does not start.
     #[must_use]
     pub fn new(folder: PathBuf, rules: Box<dyn RightsRules>) -> Self {
-        Self { folder, rules }
+        let commands = read_commands(COMMANDS, |_| CommandKind::default())
+            .expect("catalog/commands.json is readable");
+        Self {
+            folder,
+            rules,
+            declared: declaration(&commands).expect("catalog/commands.json declares every command"),
+        }
     }
 
     fn session(&self) -> Result<Session, Refusal> {
@@ -65,7 +80,7 @@ impl CaptureCore {
     }
 }
 
-impl ModuleCore for CaptureCore {
+impl ModuleRead for CaptureCore {
     /// 1 = page, blob and invoke.
     fn level(&self) -> u32 {
         1
@@ -77,6 +92,10 @@ impl ModuleCore for CaptureCore {
 
     fn rules(&self) -> &dyn RightsRules {
         self.rules.as_ref()
+    }
+
+    fn declared(&self) -> &Declaration {
+        &self.declared
     }
 
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
@@ -129,8 +148,17 @@ impl ModuleCore for CaptureCore {
         Ok(blob)
     }
 
+    async fn changes(&self, _cx: &Context, _query: ChangesQuery) -> Result<ChangePage, Refusal> {
+        Ok(ChangePage::default())
+    }
+
+    fn feed(&self, _sink: ChangeFeed) {}
+}
+
+impl ModuleCore for CaptureCore {
     /// `capture.list` answers the scope to open and the count; the records come from `page` (as the reads of the module event).
-    async fn apply(&self, _cx: &Context, command: Invocation) -> Result<Applied, Refusal> {
+    async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
+        let command = &sent.command().what;
         if command.command != COMMAND_LIST {
             return Err(refuse("unknown-command", 404, "this service only reads"));
         }
@@ -148,13 +176,8 @@ impl ModuleCore for CaptureCore {
         _cx: &Context,
         _change: &str,
         _step: StepRef,
+        _at: Utc,
     ) -> Result<Applied, Refusal> {
         Err(refuse("not-revertible", 422, "this service writes nothing"))
     }
-
-    async fn changes(&self, _cx: &Context, _query: ChangesQuery) -> Result<ChangePage, Refusal> {
-        Ok(ChangePage::default())
-    }
-
-    fn feed(&self, _sink: ChangeFeed) {}
 }

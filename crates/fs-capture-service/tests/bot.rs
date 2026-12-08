@@ -1,9 +1,9 @@
-//! A bot connection gets no picture bytes, a person on the same folder does.
+//! A bot connection gets no picture bytes and no `capture.list`, a person on the same folder does.
 //!
 //! Pattern: Specification test over the capability `CaptureService` hands a connection (in process, no socket).
 
 use capnp::capability::FromClientHook as _;
-use fs_capture_service::{CaptureService, PICTURE_FIELD};
+use fs_capture_service::{COMMAND_LIST, CaptureService, PICTURE_FIELD};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::Actor;
 use fs_module_capture::{Image, Kind, Session};
@@ -16,8 +16,15 @@ async fn blob_answers(client: &form_source::Client, record: &str) -> bool {
     request.send().promise.await.is_ok()
 }
 
+async fn list_answers(client: &form_source::Client) -> bool {
+    let mut request = client.invoke_request();
+    request.get().set_command(COMMAND_LIST);
+    let response = request.send().promise.await.unwrap();
+    !response.get().unwrap().get_failed()
+}
+
 #[test]
-fn a_bot_connection_gets_nothing_for_blob() {
+fn a_bot_connection_gets_neither_blob_nor_list() {
     let dir = tempfile::tempdir().unwrap();
     let mut session = Session::open(dir.path()).unwrap();
     let image = Image::new(1, 1, vec![0, 0, 0, 255]).unwrap();
@@ -37,6 +44,7 @@ fn a_bot_connection_gets_nothing_for_blob() {
                 .bootstrap(&Caller::new("1000", None))
                 .cast_to::<form_source::Client>();
             assert_eq!(blob_answers(&client, &file).await, may, "{actor:?}");
+            assert_eq!(list_answers(&client).await, may, "{actor:?}");
         }
     });
 }

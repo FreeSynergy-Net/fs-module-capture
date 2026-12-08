@@ -1,0 +1,25 @@
+# The declaration of the commands of the module `capture`: the ONE source a person writes.
+# `catalog/commands.json` is generated from it (`fs-blueprint commands`), never edited by hand.
+module = "capture"
+contract = "capture"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 1
+
+# `human_only`: the screenshots of a person's screen are for that person alone (src/rules.rs: only a person reads).
+# No `reads` word: the service answers the command itself.
+[[commands]]
+capability = "capture.list"
+object = "Capture"
+activity = "View"
+human_only = true
+call = "FormSource.invoke"
+label = "capture.cmd.list"
+access = "read"
+
+[commands.help]
+topic = "capture-list"
+
+[commands.help.text]
+en = "Lists the screenshots of the capture folder."
+de = "Listet die Aufnahmen des Aufnahme-Ordners."

@@ -1,15 +1,27 @@
 {
-  "module": "capture",
-  "version": "0.0.1",
-  "contract": "capture",
-  "scope": "own-contract",
-  "form_source_level": 1,
   "commands": [
     {
-      "capability": "capture.list", "call": "FormSource.invoke", "label": "capture.cmd.list", "access": "read",
-      "help": { "topic": "capture-list", "text": {
-        "en": "Lists the screenshots of the capture folder.",
-        "de": "Listet die Aufnahmen des Aufnahme-Ordners." } }
+      "access": "read",
+      "activity": "View",
+      "call": "FormSource.invoke",
+      "capability": "capture.list",
+      "help": {
+        "text": {
+          "de": "Listet die Aufnahmen des Aufnahme-Ordners.",
+          "en": "Lists the screenshots of the capture folder."
+        },
+        "topic": "capture-list"
+      },
+      "human_only": true,
+      "label": "capture.cmd.list",
+      "object": "Capture"
     }
-  ]
+  ],
+  "contract": "capture",
+  "contract_version": "0.1.0",
+  "form_source_level": 1,
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "module": "capture",
+  "scope": "own-contract",
+  "version": "0.0.1"
 }

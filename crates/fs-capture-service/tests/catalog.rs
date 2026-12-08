@@ -4,7 +4,7 @@
 
 use fs_capture_service::{COMMAND_LIST, FORM_TILES, tile};
 use fs_interfaces::forms::find_key;
-use fs_module::{Access, CommandKind, read_commands};
+use fs_module::{Access, CommandKind, declaration, read_commands};
 use fs_module_capture::{Entry, Kind, UtcTime};
 use serde_json::Value;
 
@@ -66,4 +66,17 @@ fn the_host_set_offers_reading_only() {
     let raw: Value = serde_json::from_str(COMMANDS).unwrap();
     assert_eq!(raw["commands"][0]["capability"], COMMAND_LIST);
     assert!(set.iter().all(|c| c.access == Some(Access::Read)));
+}
+
+#[test]
+fn the_list_is_declared_for_people_only_and_reaches_apply() {
+    let set = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
+    let declared = declaration(&set).unwrap();
+    let list = declared.get(COMMAND_LIST).unwrap();
+    assert_eq!(
+        (list.kind.as_str(), list.activity.as_str()),
+        ("Capture", "View")
+    );
+    assert!(list.human_only);
+    assert_eq!(list.reads, None, "a read word never reaches `apply`");
 }
