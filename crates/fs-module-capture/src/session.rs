@@ -96,12 +96,7 @@ impl Session {
     /// An unknown or minimized window, or an error of the source, the encoder or the folder.
     pub fn add_window(&mut self, source: &dyn CaptureSource, id: WindowId) -> Result<Entry> {
         let info = source.window_by_id(id)?;
-        if info.minimized {
-            return Err(CaptureError::new(
-                ErrorCode::WindowMinimized,
-                format!("window {} is minimized; restore it first", id.0),
-            ));
-        }
+        info.require_visible()?;
         let image = source.capture_window(id)?;
         self.add_image(Kind::Window, &info.title, &info.app_name, &image)
     }

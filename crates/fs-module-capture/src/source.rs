@@ -48,6 +48,19 @@ pub struct WindowInfo {
     pub minimized: bool,
 }
 
+impl WindowInfo {
+    /// The rule for every way of taking a window: a minimized window has no picture.
+    pub(crate) fn require_visible(&self) -> Result<()> {
+        if self.minimized {
+            return Err(CaptureError::new(
+                ErrorCode::WindowMinimized,
+                format!("window {} is minimized; restore it first", self.id.0),
+            ));
+        }
+        Ok(())
+    }
+}
+
 /// Source of pictures. Backends implement this; callers only use this trait,
 /// so the backend can be replaced (for example by a Wayland portal source).
 pub trait CaptureSource {

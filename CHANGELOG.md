@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## Unreleased
+
+- Library: ways to take a picture (`ShotWay`, `ShotWays`, `ListedWay` over `CaptureSource`, `ShotChoice` rows with key and
+  facts). New error code `E_NO_SHOT_WAY` (breaking for a caller that matches every `ErrorCode`). `xcap` is not offered on
+  Wayland; the portal way is not built yet, so the library has no way there. The command line is unchanged.
+
 ## 0.0.1
 
 Working version, read only: no taking of pictures through the service. `fs-capture-service` only shows the pictures that are already in the capture folder (`capture.list`, `tiles@1.1.0`). Pictures are taken with the command line `fs-capture`, which is not part of the module package. The host needs `fs-interfaces` 0.5.4 or newer (capability keys `capture` and `capture.list`); a host built with an older version refuses the command set.

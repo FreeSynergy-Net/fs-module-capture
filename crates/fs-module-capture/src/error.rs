@@ -33,6 +33,8 @@ pub enum ErrorCode {
     Zip,
     /// The capture list (`index.tsv`) is damaged.
     BadIndex,
+    /// No way to take a picture works here, or the way cannot take this kind of thing.
+    NoShotWay,
     /// A whole screen was requested without explicit consent (see `FullScreenConsent`).
     FullScreenNotConfirmed,
 }
@@ -55,6 +57,7 @@ impl ErrorCode {
             ErrorCode::Png => "E_PNG",
             ErrorCode::Zip => "E_ZIP",
             ErrorCode::BadIndex => "E_BAD_INDEX",
+            ErrorCode::NoShotWay => "E_NO_SHOT_WAY",
             ErrorCode::FullScreenNotConfirmed => "E_FULL_SCREEN_NOT_CONFIRMED",
         }
     }

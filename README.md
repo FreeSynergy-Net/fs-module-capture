@@ -15,6 +15,7 @@ Two crates:
 - `fs-module-capture` - the library. The picture source is the trait `CaptureSource`; the `xcap`
   adapter (feature `xcap`, default) is one implementation, `FakeSource` gives fixed pictures
   for tests. No type of the backend crate is part of the API.
+  `ShotWays` picks the first `ShotWay` offered in the session; `ListedWay` is a way over a `CaptureSource`.
 - `fs-module-capture-cli` - the command line `fs-capture`.
 
 ```
