@@ -9,13 +9,7 @@ pub struct ShotEnv {
 }
 
 impl ShotEnv {
-    /// Reads the environment variables of this process.
-    #[must_use]
-    pub fn from_system() -> Self {
-        ShotEnv::from_vars(|name| std::env::var(name).ok())
-    }
-
-    /// Like [`ShotEnv::from_system`], with your own look-up (tests).
+    /// Reads the session facts through the caller's look-up of environment variables.
     #[must_use]
     pub fn from_vars(var: impl Fn(&str) -> Option<String>) -> Self {
         let set = |name| var(name).is_some_and(|v| !v.is_empty());
