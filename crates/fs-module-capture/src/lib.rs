@@ -33,6 +33,7 @@ mod listed;
 mod naming;
 mod no_follow;
 mod png_io;
+mod private;
 mod session;
 mod source;
 mod time;

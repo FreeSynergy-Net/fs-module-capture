@@ -272,3 +272,24 @@ fn index_tmp_symlink_is_not_followed() {
     assert_eq!(fs::read_to_string(&victim).unwrap(), "keep");
     assert_eq!(session(d.path()).entries().len(), 1);
 }
+
+/// Review K1: only the owner can read a session (folder 0700, pictures, index and ZIP 0600).
+#[cfg(unix)]
+#[test]
+fn a_new_session_is_private_to_its_owner() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let d = tempfile::tempdir().unwrap();
+    let dir = d.path().join("new").join("session");
+    let src = FakeSource::standard();
+    let mut s = session(&dir);
+    let e = s.add_window(&src, WindowId(1)).unwrap();
+    let zip = d.path().join("all.zip");
+    s.bundle(&zip).unwrap();
+
+    let mode = |p: &std::path::Path| fs::metadata(p).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode(&dir), 0o700, "the session folder");
+    assert_eq!(mode(&dir.join(&e.file)), 0o600, "the picture");
+    assert_eq!(mode(&dir.join(INDEX_FILE)), 0o600, "the index");
+    assert_eq!(mode(&zip), 0o600, "the ZIP");
+}

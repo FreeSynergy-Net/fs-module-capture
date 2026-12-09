@@ -44,7 +44,7 @@ impl Session {
     /// `Io` when the folder or a file cannot be read or written; `BadIndex` when the list is damaged.
     pub fn open_with_clock(dir: impl Into<PathBuf>, clock: Box<dyn Clock>) -> Result<Self> {
         let dir = dir.into();
-        fs::create_dir_all(&dir)
+        crate::private::create_private_dir_all(&dir)
             .map_err(|e| CaptureError::new(ErrorCode::Io, format!("{}: {e}", dir.display())))?;
         let index_path = dir.join(INDEX_FILE);
         let entries = match fs::read_to_string(&index_path) {
@@ -117,10 +117,7 @@ impl Session {
         let time = self.clock.now();
         let file = capture_file_name(nr, &time.to_compact(), kind.as_str(), title);
         let png = encode_png(image)?;
-        let mut f = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(self.dir.join(&file))?;
+        let mut f = crate::private::create_private_file(&self.dir.join(&file))?;
         f.write_all(&png)?;
         f.sync_all()?;
         let entry = Entry {
@@ -204,10 +201,7 @@ impl Session {
     /// `Io` when the folder or a file cannot be read or written (also when `target` exists); `Zip` when bundling fails.
     pub fn bundle(&self, target: &Path) -> Result<()> {
         let bytes = bundle_zip(&self.dir, &self.entries)?;
-        let mut f = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(target)?;
+        let mut f = crate::private::create_private_file(target)?;
         f.write_all(&bytes)?;
         f.sync_all()?;
         Ok(())
@@ -222,10 +216,7 @@ impl Session {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(e.into()),
         }
-        let mut f = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&tmp)?;
+        let mut f = crate::private::create_private_file(&tmp)?;
         f.write_all(format_index(&self.entries).as_bytes())?;
         f.sync_all()?;
         drop(f);
