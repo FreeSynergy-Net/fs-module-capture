@@ -5,7 +5,7 @@ schema = 2
 
 [module]
 name = "fs-module-capture"
-version = "0.0.1"
+version = "0.0.2"
 kind = "standard"
 summary = { en = "Screenshots of screens and windows", de = "Bildschirm- und Fensteraufnahmen" }
 description = { en = "Takes screenshots of single windows, or of whole screens only with explicit consent (--full-screen), into a session folder, lists and deletes them, and bundles them as one ZIP. Windows and Linux.", de = "Macht Fensteraufnahmen, ganze Bildschirme nur mit ausdruecklicher Zustimmung (--full-screen), in einen Sitzungsordner, listet und loescht sie und buendelt sie als ZIP. Windows und Linux." }
@@ -23,7 +23,7 @@ provides = ["capture.screens", "capture.windows", "capture.shot", "capture.list"
 modules = []
 
 # Command set capture@0.1 (namespace id, version per command set; major = a command is removed).
-# Two ways in: the command line `fs-capture` has all six commands; the HOST gets only what the service answers.
+# Two ways in: the command line (repo fs-tool-capture) has all six commands; the HOST gets only what the service answers.
 # `capture.shot` stays out of the host set: it needs the consent of `consent.rs` and a way to ask which window, and the host
 # has neither. `screens`, `windows`, `delete`, `zip` stay out of the first slice.
 [commands]

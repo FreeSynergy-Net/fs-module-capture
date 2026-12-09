@@ -8,24 +8,24 @@ Mit Hilfe von Claude (KI) gebaut. Built with help from Claude (AI).
 English: [README.md](README.md).
 
 Das ist das module von FreeSynergy für Bildschirm-Inhalte. Der Code wurde unverändert aus dem
-repo `fs-capture` hierher verschoben; der Befehl heißt weiterhin `fs-capture`.
+repo `fs-capture` hierher verschoben; die Kommandozeile liegt jetzt in `fs-tool-capture`.
 
 Zwei crates:
 
 - `fs-module-capture` - die Bibliothek. Die Bildquelle ist der Trait `CaptureSource`; der
   `xcap`-Adapter (Feature `xcap`, Standard) ist eine Implementierung, `FakeSource` liefert feste
   Bilder für Tests. Kein Typ des Backend-crates gehört zur API.
-- `fs-module-capture-cli` - die Kommandozeile `fs-capture`.
+- Die Kommandozeile ist in das Repository `fs-tool-capture` umgezogen (Programm `fs-tool-capture`).
 
 ```
-fs-capture screens                  # Bildschirme auflisten
-fs-capture windows                  # Fenster auflisten
-fs-capture shot --title "Notepad"   # das eine Fenster, dessen Titel den Text enthält (Standardweg)
-fs-capture shot --window 12         # ein Fenster nach Nummer
-fs-capture shot --primary --full-screen   # ein GANZER Bildschirm: nur mit dem ausdrücklichen Flag
-fs-capture list
-fs-capture delete 2
-fs-capture zip photos.zip           # überschreibt nie eine vorhandene Datei
+fs-tool-capture screens                  # Bildschirme auflisten
+fs-tool-capture windows                  # Fenster auflisten
+fs-tool-capture shot --title "Notepad"   # das eine Fenster, dessen Titel den Text enthält (Standardweg)
+fs-tool-capture shot --window 12         # ein Fenster nach Nummer
+fs-tool-capture shot --primary --full-screen   # ein GANZER Bildschirm: nur mit dem ausdrücklichen Flag
+fs-tool-capture list
+fs-tool-capture delete 2
+fs-tool-capture zip photos.zip           # überschreibt nie eine vorhandene Datei
 ```
 
 Mit `--dir <Ordner>` wählst du einen anderen Sitzungsordner.
@@ -47,7 +47,7 @@ nur in dem Ordner, den du nennst.
 
 Der Dienst `fs-capture-service` (für `fs-starter`) liest nur: Er listet die Aufnahmen in
 `$XDG_DATA_HOME/freesynergy/modules/capture/` und gibt ihre Bilder heraus. Aufnehmen oder löschen kann er nicht. Damit
-Aufnahmen dort erscheinen: `fs-capture shot --title <Text> --dir ~/.local/share/freesynergy/modules/capture`.
+Aufnahmen dort erscheinen: `fs-tool-capture shot --title <Text> --dir ~/.local/share/freesynergy/modules/capture`.
 
 Einzelheiten, Build-Pakete und die Befehle: siehe [README.md](README.md).
 

@@ -2,8 +2,9 @@
 
 Version = tag.
 
-## Unreleased
+## 0.0.2
 
+- The command line `fs-capture` (crate `fs-module-capture-cli`) is no longer part of this repository: it moved to the new repository `fs-tool-capture` (binary `fs-tool-capture`, package kind cli). Reason: the module package is proven free of screen code (`scripts/ci-no-screen-code.sh`); the tool is the only package with screen code. The library is published to the freesynergy registry (`publish = ["freesynergy"]`).
 - Library: ways to take a picture (`ShotWay`, `ShotWays`, `ListedWay` over `CaptureSource`, `ShotChoice` rows with key and
   facts). New error code `E_NO_SHOT_WAY` (breaking for a caller that matches every `ErrorCode`). `xcap` is not offered on
   Wayland; the portal way is not built yet, so the library has no way there. The command line is unchanged.

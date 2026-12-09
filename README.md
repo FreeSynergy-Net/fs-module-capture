@@ -8,7 +8,7 @@ Built with help from Claude (AI).
 Deutsch: [README.de.md](README.de.md).
 
 This is the module of FreeSynergy for screen contents. The code was moved here unchanged from the
-repository `fs-capture`; the command is still called `fs-capture`.
+repository `fs-capture`; the command line now lives in `fs-tool-capture`.
 
 Two crates:
 
@@ -16,17 +16,17 @@ Two crates:
   adapter (feature `xcap`, default) is one implementation, `FakeSource` gives fixed pictures
   for tests. No type of the backend crate is part of the API.
   `ShotWays` picks the first `ShotWay` offered in the session; `ListedWay` is a way over a `CaptureSource`.
-- `fs-module-capture-cli` - the command line `fs-capture`.
+- The command line moved to the repository `fs-tool-capture` (binary `fs-tool-capture`).
 
 ```
-fs-capture screens                  # list screens
-fs-capture windows                  # list windows
-fs-capture shot --title "Notepad"   # the one window whose title contains the text (default way)
-fs-capture shot --window 12         # one window by number
-fs-capture shot --primary --full-screen   # a WHOLE screen: only with the explicit flag
-fs-capture list
-fs-capture delete 2
-fs-capture zip photos.zip           # never overwrites an existing file
+fs-tool-capture screens                  # list screens
+fs-tool-capture windows                  # list windows
+fs-tool-capture shot --title "Notepad"   # the one window whose title contains the text (default way)
+fs-tool-capture shot --window 12         # one window by number
+fs-tool-capture shot --primary --full-screen   # a WHOLE screen: only with the explicit flag
+fs-tool-capture list
+fs-tool-capture delete 2
+fs-tool-capture zip photos.zip           # never overwrites an existing file
 ```
 
 Use `--dir <folder>` for another session folder.
@@ -68,7 +68,7 @@ libglvnd-devel clang-devel`. Tools for listing and capturing windows on X11: `xd
 `fs-capture-service` is what the host (`fs-starter`) talks to (contract `FormSource` over fs-rpc, one process per person, only
 the same OS user). It is **read only** and built without a screen source: it lists the screenshots of
 `$XDG_DATA_HOME/freesynergy/modules/capture/`, hands out their PNG bytes and takes, changes or deletes nothing. To make
-pictures show up there, name that folder: `fs-capture shot --title <text> --dir ~/.local/share/freesynergy/modules/capture`.
+pictures show up there, name that folder: `fs-tool-capture shot --title <text> --dir ~/.local/share/freesynergy/modules/capture`.
 
 ## Privacy
 
