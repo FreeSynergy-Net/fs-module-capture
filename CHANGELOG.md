@@ -4,6 +4,7 @@ Version = tag.
 
 ## 0.0.2
 
+- Windows is on for the release (MSI of the service, `windows-targets: x86_64`); `scripts/ci-no-screen-code.sh` proves the Windows build of the service has no xcap either (user rule: Windows always on).
 - A new session folder is created private to its owner on unix (folder 0700; pictures, index and ZIP 0600), one test (security review K1 of the capture command: with the usual umask other local accounts could read the screenshots). Windows: the folder of the person is the protection.
 - The command line `fs-capture` (crate `fs-module-capture-cli`) is no longer part of this repository: it moved to the new repository `fs-tool-capture` (binary `fs-tool-capture`, package kind cli). Reason: the module package is proven free of screen code (`scripts/ci-no-screen-code.sh`); the tool is the only package with screen code. The library is published to the freesynergy registry (`publish = ["freesynergy"]`).
 - Library: ways to take a picture (`ShotWay`, `ShotWays`, `ListedWay` over `CaptureSource`, `ShotChoice` rows with key and

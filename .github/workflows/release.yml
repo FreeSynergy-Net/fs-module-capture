@@ -35,7 +35,7 @@ jobs:
       cargo-package: fs-capture-service
       # One binary only (the service, built without `xcap`: it cannot read a screen). Linux only for now.
       macos: false
-      windows-targets: ""
+      windows-targets: "x86_64"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

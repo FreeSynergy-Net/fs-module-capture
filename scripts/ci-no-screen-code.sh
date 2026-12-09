@@ -7,7 +7,7 @@ r=.github/workflows/release.yml
 if ! grep -qx ' *binaries: fs-capture-service' "$r" || ! grep -qx ' *cargo-package: fs-capture-service' "$r" || grep -qE '^ *features:' "$r"; then
   echo "::error::release.yml changed its build call: adjust scripts/ci-no-screen-code.sh"; exit 1
 fi
-for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-pc-windows-msvc; do
   tree=$(cargo tree --locked -p fs-capture-service --target "$t" -e normal,build --prefix none)
   grep -q '^fs-module-capture ' <<<"$tree" || { echo "::error::$t: unexpected dependency tree"; exit 1; }
   if grep -E '^[a-z_-]*xcap' <<<"$tree"; then echo "::error::$t: xcap is in the release build of fs-capture-service"; exit 1; fi
