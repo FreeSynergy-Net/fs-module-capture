@@ -191,6 +191,7 @@ mod tests {
         .unwrap()
     }
 
+    #[allow(clippy::unnecessary_wraps, reason = "the node field is an Option")]
     fn place(x: i32, y: i32) -> Option<Rect> {
         Some(Rect {
             x,

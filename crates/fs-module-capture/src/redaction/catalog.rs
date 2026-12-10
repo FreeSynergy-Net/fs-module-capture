@@ -29,7 +29,7 @@ impl std::fmt::Debug for RedactionCatalog {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("RedactionCatalog")
             .field("names", &self.makers.keys().collect::<Vec<_>>())
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 

@@ -1,6 +1,6 @@
 //! From the window-relative place of a node to the pixels of the picture.
 //!
-//! Pattern: Strategy - the seam for HiDPI scale, client-side decorations and popup origins. Identity by default; the
+//! Pattern: Strategy - the seam for `HiDPI` scale, client-side decorations and popup origins. Identity by default; the
 //! values of a toolkit are found by the alignment test (card PS-7b) and then live in a strategy, not in the redactor.
 
 use std::fmt;
