@@ -8,7 +8,7 @@ use crate::image::Image;
 use super::judgement::{Cover, Judgement, Subtree};
 use super::margin::Margin;
 use super::redaction::{Redaction, Wish};
-use super::subject::RedactionSubject;
+use super::subject::{RedactionBranch, RedactionSubject};
 use super::whole_window::WholeWindow;
 
 /// The redactions of one profile, the margin and the fallback.
@@ -41,33 +41,73 @@ impl Redactor {
         }
     }
 
-    /// Tell the redactor about a node. Any redaction that wants it blackened makes it a place to paint; a node that
-    /// must be blackened but has no usable place makes the whole picture unplaceable.
-    #[must_use]
-    pub fn judge(&self, subject: &dyn RedactionSubject) -> Judgement {
-        let mut subtree = None;
-        for redaction in &self.redactions {
-            match redaction.wish(subject) {
-                Wish::Leave => {}
-                Wish::Blacken => {
-                    subtree.get_or_insert(Subtree::Walk);
-                }
-                Wish::BlackenAndSkipBelow => subtree = Some(Subtree::Skip),
-            }
+    /// The whole job on one picture: walks the tree from the root, judges every node, and paints before the picture
+    /// is encoded. Nobody can skip a node or hand over a partial list.
+    ///
+    /// A node that a redaction wants blackened is covered together with everything below it: every descendant is
+    /// covered at its own place too (a popup, a combo list or an overflow may lie outside the parent's box), and a
+    /// descendant without a place drops the picture. Fail closed: no place, an empty place for the node itself, or a
+    /// place wholly outside the picture also drop it.
+    pub fn redact(&self, image: &mut Image, root: &dyn RedactionBranch) -> Blackened {
+        let mut judgements = Vec::new();
+        if let Err(reason) = self.gather(root, Subtree::Walk, &mut judgements) {
+            return Blackened::Dropped(reason);
         }
-        let Some(subtree) = subtree else {
-            return Judgement::Leave;
+        self.blacken(image, &judgements)
+    }
+
+    fn gather(
+        &self,
+        branch: &dyn RedactionBranch,
+        under: Subtree,
+        out: &mut Vec<Judgement>,
+    ) -> Result<(), super::judgement::DropReason> {
+        let subject = branch.subject();
+        let judgement = match under {
+            Subtree::Walk => self.judge(subject),
+            Subtree::Skip => self.cover_below(subject),
         };
+        if let Judgement::Unplaceable(reason) = judgement {
+            return Err(reason);
+        }
+        let next = if judgement.subtree() == Subtree::Skip {
+            Subtree::Skip
+        } else {
+            under
+        };
+        out.push(judgement);
+        for child in branch.below() {
+            self.gather(child, next, out)?;
+        }
+        Ok(())
+    }
+
+    /// A node below a blackened one: covered at its own place; an invisible one (no area) needs nothing; none known: unplaceable.
+    fn cover_below(&self, subject: &dyn RedactionSubject) -> Judgement {
+        match subject.bounds() {
+            None => Judgement::Unplaceable(self.fallback.reason().clone()),
+            Some(place) => match self.margin.grow(place) {
+                Some(grown) => Judgement::Cover(Cover::new(grown, Subtree::Skip)),
+                None => Judgement::Leave,
+            },
+        }
+    }
+
+    fn judge(&self, subject: &dyn RedactionSubject) -> Judgement {
+        let wanted = self
+            .redactions
+            .iter()
+            .any(|r| r.wish(subject) == Wish::BlackenAndSkipBelow);
+        if !wanted {
+            return Judgement::Leave;
+        }
         match subject.bounds().and_then(|place| self.margin.grow(place)) {
-            Some(place) => Judgement::Cover(Cover::new(place, subtree)),
+            Some(place) => Judgement::Cover(Cover::new(place, Subtree::Skip)),
             None => Judgement::Unplaceable(self.fallback.reason().clone()),
         }
     }
 
-    /// Paints every place of the judgements black, in memory, before the picture is encoded. A place wholly outside
-    /// the picture counts as unplaceable (the frame does not fit), and so does any unplaceable judgement: nothing is
-    /// painted then and the picture is dropped.
-    pub fn blacken(&self, image: &mut Image, judgements: &[Judgement]) -> Blackened {
+    fn blacken(&self, image: &mut Image, judgements: &[Judgement]) -> Blackened {
         let mut covers = Vec::new();
         for judgement in judgements {
             match judgement {
@@ -97,7 +137,7 @@ mod tests {
     use fs_lib_a11y::{Kind, Rect};
 
     use crate::redaction::{
-        DenyNames, NameList, PasswordRole, RedactionCatalog, RedactionData, RedactionName,
+        NameList, NamedNodes, PasswordRole, RedactionCatalog, RedactionData, RedactionName,
         RedactionSubject,
     };
 
@@ -178,7 +218,7 @@ mod tests {
     fn listed_names_are_blackened_and_not_walked_below_only_when_the_profile_lists_the_redaction() {
         let node = Node(Kind::Menu, "menu", Some("secret"), place(2, 2));
         assert_eq!(redactor(&[]).judge(&node), Judgement::Leave);
-        let j = redactor(&[DenyNames::NAME]).judge(&node);
+        let j = redactor(&[NamedNodes::DENY]).judge(&node);
         assert_eq!(j.subtree(), Subtree::Skip);
         assert!(matches!(j, Judgement::Cover(_)));
     }
@@ -193,5 +233,58 @@ mod tests {
         let e = catalog.select(&[RedactionName::new("Nope")]).unwrap_err();
         assert_eq!(e.code(), crate::ErrorCode::UnknownRedaction);
         assert!(catalog.select(&[PasswordRole::NAME]).is_ok());
+        // the edge parse: real names resolve, a misspelling is refused
+        assert_eq!(
+            catalog.name("PersonalSubmenus").unwrap(),
+            NamedNodes::PERSONAL
+        );
+        assert_eq!(
+            catalog.name("Nope").unwrap_err().code(),
+            crate::ErrorCode::UnknownRedaction
+        );
+        let both = catalog
+            .select(&[NamedNodes::DENY, NamedNodes::PERSONAL])
+            .unwrap();
+        assert_eq!(both.names().len(), 3);
+    }
+
+    struct Tree(Node, Vec<Tree>);
+
+    impl RedactionBranch for Tree {
+        fn subject(&self) -> &dyn RedactionSubject {
+            &self.0
+        }
+        fn below(&self) -> Vec<&dyn RedactionBranch> {
+            self.1.iter().map(|c| c as &dyn RedactionBranch).collect()
+        }
+    }
+
+    fn menu_with_child(child: Node) -> Tree {
+        Tree(
+            Node(Kind::Application, "application", None, None),
+            vec![Tree(
+                Node(Kind::Menu, "menu", Some("secret"), place(2, 2)),
+                vec![Tree(child, vec![])],
+            )],
+        )
+    }
+
+    #[test]
+    fn a_child_outside_the_parents_box_is_covered_too() {
+        let r = redactor(&[NamedNodes::DENY]);
+        let mut img = Image::solid(100, 100, [255; 4]).unwrap();
+        let tree = menu_with_child(Node(Kind::MenuItem, "menu item", Some("x"), place(60, 60)));
+        assert_eq!(r.redact(&mut img, &tree), Blackened::Done);
+        assert_eq!(&img.rgba()[(61 * 100 + 61) * 4..][..4], &[0, 0, 0, 255]);
+        assert_eq!(&img.rgba()[(30 * 100 + 30) * 4..][..4], &[255; 4]);
+    }
+
+    #[test]
+    fn a_child_without_a_place_below_a_blackened_node_drops_the_picture() {
+        let r = redactor(&[NamedNodes::DENY]);
+        let mut img = Image::solid(100, 100, [255; 4]).unwrap();
+        let tree = menu_with_child(Node(Kind::MenuItem, "menu item", None, None));
+        assert!(matches!(r.redact(&mut img, &tree), Blackened::Dropped(_)));
+        assert!(img.rgba().iter().all(|b| *b == 255));
     }
 }

@@ -6,7 +6,7 @@ members = ["crates/fs-module-capture", "crates/fs-capture-service"]
 version = "0.0.5"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-rust-version = "1.80"
+rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-module-capture"
 
 # WORK ONLY (CLAUDE.md 4b): the Rect of the unreviewed branch fs-lib-a11y `unreviewed/a11y-read` 39665c82; never on main.

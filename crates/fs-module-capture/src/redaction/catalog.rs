@@ -9,10 +9,9 @@ use crate::error::{CaptureError, ErrorCode, Result};
 
 use super::content_roles::ContentRoles;
 use super::data::RedactionData;
-use super::deny_names::DenyNames;
 use super::name_list::NameList;
+use super::named_nodes::NamedNodes;
 use super::password::PasswordRole;
-use super::personal::PersonalSubmenus;
 use super::redaction::{Redaction, RedactionName};
 use super::redactor::Redactor;
 use super::whole_window::WholeWindow;
@@ -44,25 +43,42 @@ impl RedactionCatalog {
             data,
         };
         catalog.register(PasswordRole::NAME, || Box::new(PasswordRole));
-        catalog.register(DenyNames::NAME, move || {
-            Box::new(DenyNames::new(deny.clone()))
+        catalog.register(NamedNodes::DENY, move || {
+            Box::new(NamedNodes::new(NamedNodes::DENY, deny.clone()))
         });
         catalog.register(ContentRoles::NAME, move || {
             Box::new(ContentRoles::new(roles.clone()))
         });
-        catalog.register(PersonalSubmenus::NAME, move || {
-            Box::new(PersonalSubmenus::new(personal.clone()))
+        catalog.register(NamedNodes::PERSONAL, move || {
+            Box::new(NamedNodes::new(NamedNodes::PERSONAL, personal.clone()))
         });
         catalog
     }
 
     /// Adds a redaction under its name (a replacement of the same name wins).
-    pub fn register(
+    pub(crate) fn register(
         &mut self,
         name: RedactionName,
         make: impl Fn() -> Box<dyn Redaction> + Send + Sync + 'static,
     ) {
         self.makers.insert(name.as_str(), Box::new(make));
+    }
+
+    /// The name a profile wrote, as the catalog's own name (edge: text from data becomes an object once).
+    ///
+    /// # Errors
+    ///
+    /// `UnknownRedaction` when no redaction has this name.
+    pub fn name(&self, text: &str) -> Result<RedactionName> {
+        self.makers
+            .get_key_value(text)
+            .map(|(known, _)| RedactionName::new(known))
+            .ok_or_else(|| {
+                CaptureError::new(
+                    ErrorCode::UnknownRedaction,
+                    format!("no redaction named {text}"),
+                )
+            })
     }
 
     /// The redactor for the names a profile lists. `PasswordRole` is always in it; `WholeWindow` is the fallback

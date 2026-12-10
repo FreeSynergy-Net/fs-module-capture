@@ -30,14 +30,12 @@ impl fmt::Display for RedactionName {
     }
 }
 
-/// What a redaction wants for one node. Closed set of two.
+/// What a redaction wants for one node. Closed set of two: a node is blackened together with everything below it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Wish {
     /// Not this redaction's business.
     Leave,
-    /// Blacken the node.
-    Blacken,
-    /// Blacken the node and do not walk below it.
+    /// Blacken the node and everything below it.
     BlackenAndSkipBelow,
 }
 

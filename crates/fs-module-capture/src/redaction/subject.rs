@@ -3,7 +3,7 @@
 //! Pattern: Adapter - the node of `fs-lib-a11y` (which cannot be built outside that crate) behind a small
 //! read-only trait, so every redaction is testable and no redaction reaches for more than it needs.
 
-use fs_lib_a11y::{Kind, Rect, UiNode};
+use fs_lib_a11y::{Branch, Kind, Rect, UiNode};
 
 /// What a redaction may know about a node: what it is, its structure name (if the profile read one) and its place.
 pub trait RedactionSubject {
@@ -29,5 +29,27 @@ impl RedactionSubject for UiNode<'_> {
     }
     fn bounds(&self) -> Option<Rect> {
         UiNode::bounds(self)
+    }
+}
+
+/// A node with what is below it, as the redactor walks it.
+///
+/// Pattern: Composite (read side) - the tree of `fs-lib-a11y` behind a trait, so the redactor owns the whole walk.
+pub trait RedactionBranch {
+    /// The node.
+    fn subject(&self) -> &dyn RedactionSubject;
+    /// Its children.
+    fn below(&self) -> Vec<&dyn RedactionBranch>;
+}
+
+impl RedactionBranch for Branch<'_> {
+    fn subject(&self) -> &dyn RedactionSubject {
+        &self.node
+    }
+    fn below(&self) -> Vec<&dyn RedactionBranch> {
+        self.children
+            .iter()
+            .map(|c| c as &dyn RedactionBranch)
+            .collect()
     }
 }

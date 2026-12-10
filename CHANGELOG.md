@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-- Photo session card PS-3 (feature `session`, off by default): `Redaction` registry (`PasswordRole` floor, `DenyNames`, `ContentRoles`, `PersonalSubmenus`), `RedactionCatalog`, `Redactor` (places with a margin, paints before encoding), fail-closed `WholeWindow` (picture dropped, reason from data). Shipped data in `data/redaction.toml`. New error codes `E_UNKNOWN_REDACTION`, `E_BAD_REDACTION_DATA` (breaking for a caller that matches every `ErrorCode`). Needs `fs-lib-a11y` with `Rect` (only on the unreviewed branch; the work state patches it locally, never on main).
+- Photo session card PS-3 (feature `session`, off by default): `Redaction` registry (`PasswordRole` floor, `DenyNames`, `ContentRoles`, `PersonalSubmenus`), `RedactionCatalog`, `Redactor` (places with a margin, paints before encoding), fail-closed `WholeWindow` (picture dropped, reason from data). Shipped data in `data/redaction.toml`. New error codes `E_UNKNOWN_REDACTION`, `E_BAD_REDACTION_DATA` (breaking for a caller that matches every `ErrorCode`). Needs `fs-lib-a11y` with `Rect` (only on the unreviewed branch; the work state patches it locally, never on main). Walk: `Redactor::redact(image, root)` judges every node and covers every descendant of a blackened node at its own place (none known: picture dropped).
 
 ## 0.0.5
 
