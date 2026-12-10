@@ -6,6 +6,7 @@ use std::fmt;
 
 /// Stable error codes. `as_str` gives the code printed by tools.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ErrorCode {
     /// The backend (screen source) failed or is not available here.
     Backend,
