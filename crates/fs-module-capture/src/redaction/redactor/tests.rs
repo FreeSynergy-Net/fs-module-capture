@@ -1,4 +1,6 @@
 //! Unit tests of the redactor (own file so the redactor stays small).
+//!
+//! Pattern: Test Fixture - small stub nodes and trees stand in for a foreign window, so each rule is checked alone.
 
 use fs_lib_a11y::{Kind, Rect};
 
