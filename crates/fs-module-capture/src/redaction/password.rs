@@ -4,7 +4,7 @@
 
 use fs_lib_a11y::Kind;
 
-use super::redaction::{Redaction, RedactionName, Wish};
+use super::strategy::{Redaction, RedactionName, Wish};
 use super::subject::RedactionSubject;
 
 /// Blackens every password field. Whether a node is one is what `fs-lib-a11y` says (its own floor), not a list here.

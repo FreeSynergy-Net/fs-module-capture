@@ -4,7 +4,7 @@
 //! of the catalog over the same code. The lists are data (profile `capture.deny`, card PS-5).
 
 use super::name_list::NameList;
-use super::redaction::{Redaction, RedactionName, Wish};
+use super::strategy::{Redaction, RedactionName, Wish};
 use super::subject::RedactionSubject;
 
 /// Blackens a node named on its list and skips what is below it.

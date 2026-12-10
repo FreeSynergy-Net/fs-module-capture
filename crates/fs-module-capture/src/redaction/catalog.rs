@@ -9,11 +9,12 @@ use crate::error::{CaptureError, ErrorCode, Result};
 
 use super::content_roles::ContentRoles;
 use super::data::RedactionData;
+use super::margin::Margin;
 use super::name_list::NameList;
 use super::named_nodes::NamedNodes;
 use super::password::PasswordRole;
-use super::redaction::{Redaction, RedactionName};
 use super::redactor::Redactor;
+use super::strategy::{Redaction, RedactionName};
 use super::whole_window::WholeWindow;
 
 type Make = Box<dyn Fn() -> Box<dyn Redaction> + Send + Sync>;
@@ -88,6 +89,15 @@ impl RedactionCatalog {
     ///
     /// `UnknownRedaction` when a name is not in the catalog.
     pub fn select(&self, names: &[RedactionName]) -> Result<Redactor> {
+        self.select_with(names, Margin::pixels(0))
+    }
+
+    /// Like `select`, with the margin a profile asks for: the shipped margin is the floor, a profile may raise it, never lower it.
+    ///
+    /// # Errors
+    ///
+    /// `UnknownRedaction` when a name is not in the catalog.
+    pub fn select_with(&self, names: &[RedactionName], asked: Margin) -> Result<Redactor> {
         let mut chosen: Vec<Box<dyn Redaction>> = vec![Box::new(PasswordRole)];
         for name in names {
             if *name == PasswordRole::NAME {
@@ -105,7 +115,7 @@ impl RedactionCatalog {
         }
         Ok(Redactor::new(
             chosen,
-            self.data.margin(),
+            self.data.margin().raised_to(asked),
             WholeWindow::new(self.data.dropped().clone()),
         ))
     }

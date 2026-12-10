@@ -13,19 +13,19 @@ pub enum Subtree {
     Skip,
 }
 
-/// Why a picture is not written (text for the index line; data).
+/// Why a picture is not written: the NAME of a text object (`texts/*.mf2`); the index writer resolves it in its language.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DropReason(String);
 
 impl DropReason {
-    /// The reason (edge of data).
-    pub fn new(text: impl Into<String>) -> Self {
-        DropReason(text.into())
+    /// The reason by the name of its text (edge of data).
+    pub fn new(text_name: impl Into<String>) -> Self {
+        DropReason(text_name.into())
     }
 
-    /// The text of the index line.
+    /// The name of the text of the index line.
     #[must_use]
-    pub fn text(&self) -> &str {
+    pub fn text_name(&self) -> &str {
         &self.0
     }
 }

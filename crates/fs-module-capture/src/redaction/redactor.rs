@@ -7,7 +7,10 @@ use crate::image::Image;
 
 use super::judgement::{Cover, Judgement, Subtree};
 use super::margin::Margin;
-use super::redaction::{Redaction, Wish};
+use fs_lib_a11y::Rect;
+
+use super::placement::{Identity, Placement};
+use super::strategy::{Redaction, Wish};
 use super::subject::{RedactionBranch, RedactionSubject};
 use super::whole_window::WholeWindow;
 
@@ -17,6 +20,7 @@ pub struct Redactor {
     redactions: Vec<Box<dyn Redaction>>,
     margin: Margin,
     fallback: WholeWindow,
+    placement: Box<dyn Placement>,
 }
 
 /// What became of a picture.
@@ -38,7 +42,15 @@ impl Redactor {
             redactions,
             margin,
             fallback,
+            placement: Box::new(Identity),
         }
+    }
+
+    /// The same redactor with another placement seam (scale, decoration and popup origin).
+    #[must_use]
+    pub fn with_placement(mut self, placement: Box<dyn Placement>) -> Self {
+        self.placement = placement;
+        self
     }
 
     /// The whole job on one picture: walks the tree from the root, judges every node, and paints before the picture
@@ -84,13 +96,18 @@ impl Redactor {
 
     /// A node below a blackened one: covered at its own place; an invisible one (no area) needs nothing; none known: unplaceable.
     fn cover_below(&self, subject: &dyn RedactionSubject) -> Judgement {
-        match subject.bounds() {
-            None => Judgement::Unplaceable(self.fallback.reason().clone()),
-            Some(place) => match self.margin.grow(place) {
-                Some(grown) => Judgement::Cover(Cover::new(grown, Subtree::Skip)),
-                None => Judgement::Leave,
-            },
+        let Some(place) = self.placed(subject) else {
+            return Judgement::Unplaceable(self.fallback.reason().clone());
+        };
+        match self.margin.grow(place) {
+            Some(grown) => Judgement::Cover(Cover::new(grown, Subtree::Skip)),
+            None => Judgement::Leave,
         }
+    }
+
+    /// The place of the node in picture pixels; `None` when the platform gave none or it cannot be mapped.
+    fn placed(&self, subject: &dyn RedactionSubject) -> Option<Rect> {
+        self.placement.map(subject, subject.bounds()?)
     }
 
     fn judge(&self, subject: &dyn RedactionSubject) -> Judgement {
@@ -101,7 +118,10 @@ impl Redactor {
         if !wanted {
             return Judgement::Leave;
         }
-        match subject.bounds().and_then(|place| self.margin.grow(place)) {
+        match self
+            .placed(subject)
+            .and_then(|place| self.margin.grow(place))
+        {
             Some(place) => Judgement::Cover(Cover::new(place, Subtree::Skip)),
             None => Judgement::Unplaceable(self.fallback.reason().clone()),
         }
@@ -127,7 +147,7 @@ impl Redactor {
 
     /// The names of the redactions in force, for the index.
     #[must_use]
-    pub fn names(&self) -> Vec<super::redaction::RedactionName> {
+    pub fn names(&self) -> Vec<super::strategy::RedactionName> {
         self.redactions.iter().map(|r| r.name()).collect()
     }
 }
@@ -142,6 +162,7 @@ mod tests {
     };
 
     use super::*;
+    use crate::redaction::Margin;
 
     struct Node(Kind, &'static str, Option<&'static str>, Option<Rect>);
 
@@ -286,5 +307,29 @@ mod tests {
         let tree = menu_with_child(Node(Kind::MenuItem, "menu item", None, None));
         assert!(matches!(r.redact(&mut img, &tree), Blackened::Dropped(_)));
         assert!(img.rgba().iter().all(|b| *b == 255));
+    }
+
+    #[test]
+    fn a_placement_seam_moves_the_black_box_and_a_profile_cannot_lower_the_margin() {
+        use crate::redaction::{Scale, ScaledAndShifted};
+        let catalog = RedactionCatalog::standard(
+            RedactionData::shipped().unwrap(),
+            NameList::default(),
+            NameList::default(),
+        );
+        let seam = ScaledAndShifted::new(Scale::new(2, 1).unwrap(), 10, 10);
+        let r = catalog
+            .select_with(&[], Margin::pixels(0))
+            .unwrap()
+            .with_placement(Box::new(seam));
+        let mut img = Image::solid(100, 100, [255; 4]).unwrap();
+        let tree = Tree(
+            Node(Kind::Password, "password text", None, place(10, 10)),
+            vec![],
+        );
+        assert_eq!(r.redact(&mut img, &tree), Blackened::Done);
+        // place 10..14 scaled to 20..28, shifted to 30..38, plus the shipped margin of 6 (a request for 0 did not lower it)
+        assert_eq!(&img.rgba()[(34 * 100 + 25) * 4..][..4], &[0, 0, 0, 255]);
+        assert_eq!(&img.rgba()[(34 * 100 + 15) * 4..][..4], &[255; 4]);
     }
 }

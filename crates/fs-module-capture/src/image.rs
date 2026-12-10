@@ -82,8 +82,10 @@ impl Image {
         );
         let stride = self.width as usize * 4;
         for y in y0..y1 {
-            for px in self.rgba[y * stride + x0 * 4..y * stride + x1 * 4].chunks_exact_mut(4) {
-                px.copy_from_slice(&[0, 0, 0, 255]);
+            let (pixels, _) =
+                self.rgba[y * stride + x0 * 4..y * stride + x1 * 4].as_chunks_mut::<4>();
+            for px in pixels {
+                *px = [0, 0, 0, 255];
             }
         }
     }

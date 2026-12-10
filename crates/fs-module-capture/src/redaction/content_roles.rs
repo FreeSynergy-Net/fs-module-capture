@@ -3,7 +3,7 @@
 //! Pattern: Strategy - the role words are data (`redaction.toml`).
 
 use super::name_list::NameList;
-use super::redaction::{Redaction, RedactionName, Wish};
+use super::strategy::{Redaction, RedactionName, Wish};
 use super::subject::RedactionSubject;
 
 /// Blackens a node whose role word is on the list. The role word is read, never the content.

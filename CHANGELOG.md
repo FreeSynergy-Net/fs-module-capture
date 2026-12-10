@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-- Photo session card PS-3 (feature `session`, off by default): `Redaction` registry (`PasswordRole` floor, `DenyNames`, `ContentRoles`, `PersonalSubmenus`), `RedactionCatalog`, `Redactor` (places with a margin, paints before encoding), fail-closed `WholeWindow` (picture dropped, reason from data). Shipped data in `data/redaction.toml`. New error codes `E_UNKNOWN_REDACTION`, `E_BAD_REDACTION_DATA` (breaking for a caller that matches every `ErrorCode`). Needs `fs-lib-a11y` with `Rect` (only on the unreviewed branch; the work state patches it locally, never on main). Walk: `Redactor::redact(image, root)` judges every node and covers every descendant of a blackened node at its own place (none known: picture dropped).
+- Photo session card PS-3 (feature `session`, off by default): `Redaction` registry (`PasswordRole` floor, `DenyNames`, `ContentRoles`, `PersonalSubmenus`), `RedactionCatalog`, `Redactor` (places with a margin, paints before encoding), fail-closed `WholeWindow` (picture dropped, reason from data). Shipped data in `data/redaction.toml`. New error codes `E_UNKNOWN_REDACTION`, `E_BAD_REDACTION_DATA` (breaking for a caller that matches every `ErrorCode`). Needs `fs-lib-a11y` with `Rect` (only on the unreviewed branch; the work state patches it locally, never on main). Walk: `Redactor::redact(image, root)` judges every node and covers every descendant of a blackened node at its own place (none known: picture dropped). C2 `Placement` seam (identity default, `ScaledAndShifted`), C3 `select_with` (shipped margin is a floor), C5 drop reason is a text name (`capture.session.dropped` in texts/*.mf2). `fs-lib-a11y` 0.0.1 from the registry; rust-version 1.89.
 
 ## 0.0.5
 

@@ -58,9 +58,9 @@ pub use naming::{capture_file_name, slug, MAX_SLUG_LEN};
 pub use png_io::encode_png;
 #[cfg(feature = "session")]
 pub use redaction::{
-    Blackened, ContentRoles, Cover, DropReason, Judgement, Margin, NameList, NamedNodes,
-    PasswordRole, Redaction, RedactionBranch, RedactionCatalog, RedactionData, RedactionName,
-    RedactionSubject, Redactor, Subtree, WholeWindow, Wish,
+    Blackened, ContentRoles, Cover, DropReason, Identity, Judgement, Margin, NameList, NamedNodes,
+    PasswordRole, Placement, Redaction, RedactionBranch, RedactionCatalog, RedactionData,
+    RedactionName, RedactionSubject, Redactor, Scale, ScaledAndShifted, Subtree, WholeWindow, Wish,
 };
 pub use screen_path::ScreenPath;
 pub use session::{Session, MAX_PICTURE_BYTES};

@@ -48,10 +48,10 @@ impl RedactionData {
             .and_then(|m| u32::try_from(m).ok())
             .ok_or_else(|| bad("margin must be a whole number of pixels, not negative"))?;
         let dropped = table
-            .get("dropped_reason")
+            .get("dropped_text")
             .and_then(toml::Value::as_str)
             .filter(|t| !t.trim().is_empty())
-            .ok_or_else(|| bad("dropped_reason must be a text"))?;
+            .ok_or_else(|| bad("dropped_text must be a text name"))?;
         let roles = table
             .get("content_roles")
             .and_then(toml::Value::as_array)
@@ -96,13 +96,13 @@ mod tests {
     fn the_shipped_file_reads() {
         let d = RedactionData::shipped().unwrap();
         assert!(d.content_roles().lists("Terminal"));
-        assert_eq!(d.dropped().text(), "dropped: redaction not placeable");
+        assert_eq!(d.dropped().text_name(), "capture.session.dropped");
     }
 
     #[test]
     fn a_damaged_file_is_refused() {
         for text in [
-            "margin = -1\ndropped_reason = \"x\"\ncontent_roles = []",
+            "margin = -1\ndropped_text = \"x\"\ncontent_roles = []",
             "nonsense",
             "margin = 1",
         ] {

@@ -15,6 +15,12 @@ impl Margin {
         Margin(pixels)
     }
 
+    /// The floor stays: the larger of this margin and the one a profile asks for (a profile may raise, never lower).
+    #[must_use]
+    pub fn raised_to(self, asked: Margin) -> Margin {
+        Margin(self.0.max(asked.0))
+    }
+
     /// The place grown on every side, in 64 bit so no edge overflows. `None` for a place without area.
     #[must_use]
     pub(crate) fn grow(self, place: Rect) -> Option<GrownPlace> {

@@ -1,10 +1,10 @@
 //! The fail-closed answer: the whole picture is dropped.
 //!
 //! Pattern: Null Object turned around (the safe answer) - used by the `Redactor` when a node that must be blackened has
-//! no usable place; it carries the reason text as data.
+//! no usable place; it carries the name of the reason text (data).
 
 use super::judgement::DropReason;
-use super::redaction::RedactionName;
+use super::strategy::RedactionName;
 
 /// The picture is not written at all; the index says why.
 #[derive(Debug, Clone)]
