@@ -6,7 +6,7 @@ use fs_lib_a11y::{Kind, Rect};
 
 use crate::redaction::{
     NameList, NamedNodes, PasswordRole, RedactionCatalog, RedactionData, RedactionName,
-    RedactionSubject,
+    RedactionSubject, RedactionTree,
 };
 
 use super::*;
@@ -129,6 +129,27 @@ impl RedactionBranch for Tree {
     }
 }
 
+impl RedactionTree for Tree {
+    fn root(&self) -> &dyn RedactionBranch {
+        self
+    }
+    fn complete(&self) -> bool {
+        true
+    }
+}
+
+/// A walk that was cut short.
+struct Cut(Tree);
+
+impl RedactionTree for Cut {
+    fn root(&self) -> &dyn RedactionBranch {
+        &self.0
+    }
+    fn complete(&self) -> bool {
+        false
+    }
+}
+
 fn menu_with_child(child: Node) -> Tree {
     Tree(
         Node(Kind::Application, "application", None, None),
@@ -180,4 +201,20 @@ fn a_placement_seam_moves_the_black_box_and_a_profile_cannot_lower_the_margin() 
     // place 10..14 scaled to 20..28, shifted to 30..38, plus the shipped margin of 6 (a request for 0 did not lower it)
     assert_eq!(&img.rgba()[(34 * 100 + 25) * 4..][..4], &[0, 0, 0, 255]);
     assert_eq!(&img.rgba()[(34 * 100 + 15) * 4..][..4], &[255; 4]);
+}
+
+#[test]
+fn an_incomplete_walk_drops_the_picture_and_paints_nothing() {
+    let r = redactor(&[]);
+    let mut img = Image::solid(40, 40, [255; 4]).unwrap();
+    // the password field itself was read, but the walk was cut short elsewhere: still dropped, nothing painted
+    let tree = Cut(Tree(
+        Node(Kind::Password, "password text", None, place(10, 10)),
+        vec![],
+    ));
+    assert_eq!(
+        r.redact(&mut img, &tree),
+        Blackened::Dropped(r.fallback.reason().clone())
+    );
+    assert!(img.rgba().iter().all(|b| *b == 255));
 }

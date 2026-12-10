@@ -60,7 +60,8 @@ pub use png_io::encode_png;
 pub use redaction::{
     Blackened, ContentRoles, Cover, DropReason, Identity, Judgement, Margin, NameList, NamedNodes,
     PasswordRole, Placement, Redaction, RedactionBranch, RedactionCatalog, RedactionData,
-    RedactionName, RedactionSubject, Redactor, Scale, ScaledAndShifted, Subtree, WholeWindow, Wish,
+    RedactionName, RedactionSubject, RedactionTree, Redactor, Scale, ScaledAndShifted, Subtree,
+    WholeWindow, Wish,
 };
 pub use screen_path::ScreenPath;
 pub use session::{Session, MAX_PICTURE_BYTES};

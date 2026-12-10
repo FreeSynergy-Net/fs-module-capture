@@ -11,7 +11,7 @@ use fs_lib_a11y::Rect;
 
 use super::placement::{Identity, Placement};
 use super::strategy::{Redaction, Wish};
-use super::subject::{RedactionBranch, RedactionSubject};
+use super::subject::{RedactionBranch, RedactionSubject, RedactionTree};
 use super::whole_window::WholeWindow;
 
 /// The redactions of one profile, the margin and the fallback.
@@ -60,9 +60,15 @@ impl Redactor {
     /// covered at its own place too (a popup, a combo list or an overflow may lie outside the parent's box), and a
     /// descendant without a place drops the picture. Fail closed: no place, an empty place for the node itself, or a
     /// place wholly outside the picture also drop it.
-    pub fn redact(&self, image: &mut Image, root: &dyn RedactionBranch) -> Blackened {
+    ///
+    /// An incomplete walk (limits reached, a child that could not be read) drops the picture with the same reason
+    /// from data: a node that was never read cannot be judged, and the unseen one may be a password field.
+    pub fn redact(&self, image: &mut Image, tree: &dyn RedactionTree) -> Blackened {
+        if !tree.complete() {
+            return Blackened::Dropped(self.fallback.reason().clone());
+        }
         let mut judgements = Vec::new();
-        if let Err(reason) = self.gather(root, Subtree::Walk, &mut judgements) {
+        if let Err(reason) = self.gather(tree.root(), Subtree::Walk, &mut judgements) {
             return Blackened::Dropped(reason);
         }
         self.blacken(image, &judgements)

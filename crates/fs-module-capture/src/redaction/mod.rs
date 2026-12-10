@@ -35,5 +35,5 @@ pub use password::PasswordRole;
 pub use placement::{Identity, Placement, Scale, ScaledAndShifted};
 pub use redactor::{Blackened, Redactor};
 pub use strategy::{Redaction, RedactionName, Wish};
-pub use subject::{RedactionBranch, RedactionSubject};
+pub use subject::{RedactionBranch, RedactionSubject, RedactionTree};
 pub use whole_window::WholeWindow;
