@@ -39,6 +39,10 @@ pub enum ErrorCode {
     FullScreenNotConfirmed,
     /// The written screen path is empty or broken (see `ScreenPath`).
     BadScreenPath,
+    /// A redaction name is not in the catalog (the picture is not taken without it).
+    UnknownRedaction,
+    /// The shipped redaction data is damaged.
+    BadRedactionData,
 }
 
 impl ErrorCode {
@@ -62,6 +66,8 @@ impl ErrorCode {
             ErrorCode::NoShotWay => "E_NO_SHOT_WAY",
             ErrorCode::FullScreenNotConfirmed => "E_FULL_SCREEN_NOT_CONFIRMED",
             ErrorCode::BadScreenPath => "E_BAD_SCREEN_PATH",
+            ErrorCode::UnknownRedaction => "E_UNKNOWN_REDACTION",
+            ErrorCode::BadRedactionData => "E_BAD_REDACTION_DATA",
         }
     }
 }

@@ -1,0 +1,18 @@
+# Shipped default data of the redactions (first values; a profile may only narrow or add).
+# Margin in pixels around every blackened place.
+margin = 6
+# Text of the index line when a picture is dropped because a place cannot be found.
+dropped_reason = "dropped: redaction not placeable"
+# Role words (platform words of the accessibility tree) whose content is blackened in a live session.
+content_roles = [
+  "text",
+  "entry",
+  "document frame",
+  "document text",
+  "document web",
+  "document spreadsheet",
+  "document presentation",
+  "terminal",
+  "table cell",
+  "file chooser",
+]

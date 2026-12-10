@@ -34,6 +34,8 @@ mod naming;
 mod no_follow;
 mod png_io;
 mod private;
+#[cfg(feature = "session")]
+mod redaction;
 mod screen_path;
 mod session;
 mod source;
@@ -54,6 +56,12 @@ pub use index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
 pub use listed::ListedWay;
 pub use naming::{capture_file_name, slug, MAX_SLUG_LEN};
 pub use png_io::encode_png;
+#[cfg(feature = "session")]
+pub use redaction::{
+    Blackened, ContentRoles, Cover, DenyNames, DropReason, Judgement, Margin, NameList,
+    PasswordRole, PersonalSubmenus, Redaction, RedactionCatalog, RedactionData, RedactionName,
+    RedactionSubject, Redactor, Subtree, WholeWindow, Wish,
+};
 pub use screen_path::ScreenPath;
 pub use session::{Session, MAX_PICTURE_BYTES};
 pub use source::{CaptureSource, ScreenId, ScreenInfo, WindowId, WindowInfo};

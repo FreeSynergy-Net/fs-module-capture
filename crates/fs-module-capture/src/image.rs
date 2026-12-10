@@ -62,6 +62,32 @@ impl Image {
         self.height
     }
 
+    /// Whether the place (window pixels, edges may lie outside) overlaps the picture at all.
+    #[cfg(feature = "session")]
+    pub(crate) fn touches(&self, place: crate::redaction::GrownPlace) -> bool {
+        place.right > 0
+            && place.bottom > 0
+            && place.left < i64::from(self.width)
+            && place.top < i64::from(self.height)
+    }
+
+    /// Paints the place opaque black, clipped to the picture.
+    #[cfg(feature = "session")]
+    pub(crate) fn black(&mut self, place: crate::redaction::GrownPlace) {
+        let clip = |v: i64, max: u32| usize::try_from(v.clamp(0, i64::from(max))).unwrap_or(0);
+        let (x0, x1) = (clip(place.left, self.width), clip(place.right, self.width));
+        let (y0, y1) = (
+            clip(place.top, self.height),
+            clip(place.bottom, self.height),
+        );
+        let stride = self.width as usize * 4;
+        for y in y0..y1 {
+            for px in self.rgba[y * stride + x0 * 4..y * stride + x1 * 4].chunks_exact_mut(4) {
+                px.copy_from_slice(&[0, 0, 0, 255]);
+            }
+        }
+    }
+
     /// RGBA bytes.
     #[must_use]
     pub fn rgba(&self) -> &[u8] {

@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Photo session card PS-3 (feature `session`, off by default): `Redaction` registry (`PasswordRole` floor, `DenyNames`, `ContentRoles`, `PersonalSubmenus`), `RedactionCatalog`, `Redactor` (places with a margin, paints before encoding), fail-closed `WholeWindow` (picture dropped, reason from data). Shipped data in `data/redaction.toml`. New error codes `E_UNKNOWN_REDACTION`, `E_BAD_REDACTION_DATA` (breaking for a caller that matches every `ErrorCode`). Needs `fs-lib-a11y` with `Rect` (only on the unreviewed branch; the work state patches it locally, never on main).
+
 ## 0.0.5
 
 - Same library as 0.0.4 (which never entered the registry: its index run was red because the semver gate of the index runner builds the opt-in `xcap` feature, and the runner has no Wayland libraries). New: the job `semver-all-features` in `check.yml` runs cargo-semver-checks over ALL features against the newest registry version, with the build libraries installed; the registry index asks for this job to be green on the tagged commit (allow file entry `semver-skip-features`, `checked-in=FreeSynergy-Net/fs-module-capture/check/semver-all-features`). Tag v0.0.4 is a dead tag.
