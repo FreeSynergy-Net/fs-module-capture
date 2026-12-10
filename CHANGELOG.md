@@ -5,6 +5,8 @@ Version = tag.
 ## 0.0.4
 
 - Optional screen path of a picture (user wish 10.12.2026): `ScreenPath` ("Help > About": the clicks that led to the screen), a new optional column `path` in `index.tsv` (lists without the column are still read), `Entry::path`, and `Session::set_path(nr, Option<ScreenPath>)` to tell it after the capture. New error code `E_BAD_SCREEN_PATH`. Breaking for a caller that builds `Entry` by hand or matches every `ErrorCode`.
+- A reader of version 0.0.3 or older refuses a list with the new column (`E_BAD_INDEX`, wrong header); update the readers together. The no-screen-code proof of the service runs in the job `no-screen-code` of `check.yml` and of `release.yml`; the new code holds no `xcap`.
+- A step of a path may not contain `>` (it is the separator), so the written form always reads back as the same path.
 - No change to ways: `xcap` is still not offered in a Wayland session by `ListedWay`; the Wayland question is a separate card.
 
 ## 0.0.3

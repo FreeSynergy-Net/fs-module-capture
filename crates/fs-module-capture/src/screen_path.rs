@@ -20,7 +20,7 @@ impl ScreenPath {
     ///
     /// # Errors
     ///
-    /// `BadScreenPath` when there is no step, a step is empty, or a step holds a control character.
+    /// `BadScreenPath` when there is no step, a step is empty, or a step holds a control character or the separator `>`.
     pub fn parse(text: &str) -> Result<Self> {
         Self::from_steps(text.split('>').map(str::trim))
     }
@@ -29,7 +29,7 @@ impl ScreenPath {
     ///
     /// # Errors
     ///
-    /// `BadScreenPath` when there is no step, a step is empty, or a step holds a control character.
+    /// `BadScreenPath` when there is no step, a step is empty, or a step holds a control character or the separator `>`.
     pub fn from_steps<'a>(steps: impl IntoIterator<Item = &'a str>) -> Result<Self> {
         let steps: Vec<String> = steps.into_iter().map(|s| s.trim().to_owned()).collect();
         if steps.is_empty() {
@@ -40,6 +40,9 @@ impl ScreenPath {
         }
         if steps.iter().any(|s| s.chars().any(char::is_control)) {
             return Err(bad("a step of the screen path holds a control character"));
+        }
+        if steps.iter().any(|s| s.contains('>')) {
+            return Err(bad("a step of the screen path holds the separator `>`"));
         }
         Ok(ScreenPath { steps })
     }
@@ -91,5 +94,13 @@ mod tests {
             let e = ScreenPath::parse(text).unwrap_err();
             assert_eq!(e.code(), ErrorCode::BadScreenPath, "{text:?}");
         }
+    }
+
+    #[test]
+    fn a_step_with_the_separator_is_refused_so_the_written_form_always_reads_back() {
+        let e = ScreenPath::from_steps(["File", "Save > As"]).unwrap_err();
+        assert_eq!(e.code(), ErrorCode::BadScreenPath);
+        let ok = ScreenPath::from_steps(["File", "Save as"]).unwrap();
+        assert_eq!(ScreenPath::parse(&ok.written()).unwrap(), ok);
     }
 }
