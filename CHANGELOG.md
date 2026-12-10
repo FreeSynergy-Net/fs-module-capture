@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.5
+
+- Same library as 0.0.4 (which never entered the registry: its index run was red because the semver gate of the index runner builds the opt-in `xcap` feature, and the runner has no Wayland libraries). New: the job `semver-all-features` in `check.yml` runs cargo-semver-checks over ALL features against the newest registry version, with the build libraries installed; the registry index asks for this job to be green on the tagged commit (allow file entry `semver-skip-features`, `checked-in=FreeSynergy-Net/fs-module-capture/check/semver-all-features`). Tag v0.0.4 is a dead tag.
+
 ## 0.0.4
 
 - Optional screen path of a picture (user wish 10.12.2026): `ScreenPath` ("Help > About": the clicks that led to the screen), a new optional column `path` in `index.tsv` (lists without the column are still read), `Entry::path`, and `Session::set_path(nr, Option<ScreenPath>)` to tell it after the capture. New error code `E_BAD_SCREEN_PATH`. Breaking for a caller that builds `Entry` by hand or matches every `ErrorCode`.

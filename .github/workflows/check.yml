@@ -13,6 +13,23 @@ jobs:
     with:
       # Linux build libraries for xcap (the list proven in fs-capture)
       apt-packages: "pkg-config libclang-dev libwayland-dev libpipewire-0.3-dev libspa-0.2-dev libxcb1-dev libxcb-randr0-dev libdbus-1-dev libegl-dev libgbm-dev"
+  # The publisher check of the registry index (semver-skip-features): cargo-semver-checks over ALL features, including the opt-in `xcap`,
+  # against the newest version in the registry. It needs the Linux build libraries of xcap, so it runs here and not on the index runner.
+  # The allow file names this job: checked-in=FreeSynergy-Net/fs-module-capture/check/semver-all-features
+  semver-all-features:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@861752404b42445a6107981bcaed69bd666cf794
+        with:
+          cache: "false"
+      - name: Linux build libraries for xcap (the list of the check job above)
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libclang-dev libwayland-dev libpipewire-0.3-dev libspa-0.2-dev libxcb1-dev libxcb-randr0-dev libdbus-1-dev libegl-dev libgbm-dev
+      - uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@e701f1c18eb55c68d5448cda6a2c41e3fbd703da
+        with:
+          package: fs-module-capture
   # The shipped service must not carry screen code (review R1). The same job stands before the release in release.yml.
   no-screen-code:
     runs-on: ubuntu-24.04

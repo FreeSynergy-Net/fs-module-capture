@@ -898,7 +898,7 @@ dependencies = [
 
 [[package]]
 name = "fs-capture-service"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -964,7 +964,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-capture"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "fs-module-capture",
  "png",
