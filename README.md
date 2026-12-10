@@ -13,7 +13,7 @@ repository `fs-capture`; the command line now lives in `fs-tool-capture`.
 Two crates:
 
 - `fs-module-capture` - the library. The picture source is the trait `CaptureSource`; the `xcap`
-  adapter (feature `xcap`, default) is one implementation, `FakeSource` gives fixed pictures
+  adapter (feature `xcap`, opt-in) is one implementation, `FakeSource` gives fixed pictures
   for tests. No type of the backend crate is part of the API.
   `ShotWays` picks the first `ShotWay` offered in the session; `ListedWay` is a way over a `CaptureSource`.
 - The command line moved to the repository `fs-tool-capture` (binary `fs-tool-capture`).

@@ -18,7 +18,7 @@ path = "src/main.rs"
 
 [dependencies]
 # Without default features: no `xcap`, so this program has no code that can read a screen.
-fs-module-capture = { path = "../fs-module-capture", version = "0.0.2", default-features = false }
+fs-module-capture = { path = "../fs-module-capture", version = "0.0.3", default-features = false }
 fs-interfaces = { version = "0.5", registry = "freesynergy" }
 fs-rpc = { version = "0.4", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }

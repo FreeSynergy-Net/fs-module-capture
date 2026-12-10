@@ -12,7 +12,8 @@ keywords = ["screenshot", "capture", "zip"]
 categories = ["multimedia::images"]
 
 [features]
-default = ["xcap"]
+# Opt-in (advisor, 10.12.): the lib in the registry must build on a runner without wayland/pkg-config libraries.
+default = []
 xcap = ["dep:xcap"]
 
 [dependencies]
@@ -26,3 +27,5 @@ rustix = { version = "1", default-features = false, features = ["std", "fs"] }
 
 [dev-dependencies]
 tempfile = "3"
+# Own tests and clippy of the workspace keep the xcap adapter in the build (a path dev-dependency on itself is dropped when packaged).
+fs-module-capture = { path = ".", features = ["xcap"] }

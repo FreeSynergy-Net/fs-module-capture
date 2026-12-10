@@ -2,7 +2,7 @@
 //! bundled as ZIP. Built with help from Claude (AI).
 //!
 //! The picture source is the trait [`CaptureSource`]. The `xcap` adapter
-//! (feature `xcap`, on by default) is one implementation; [`FakeSource`]
+//! (feature `xcap`, opt-in) is one implementation; [`FakeSource`]
 //! delivers fixed pictures for tests. No type of the backend appears in this API.
 //!
 //! [`ShotWays`] picks, per session, the one [`ShotWay`] that gets the pixels; [`ListedWay`] is a
