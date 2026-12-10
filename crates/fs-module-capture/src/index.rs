@@ -7,12 +7,15 @@
 //! Pattern: Data Mapper – maps the entries to and from the lines of the list.
 
 use crate::error::{CaptureError, ErrorCode, Result};
+use crate::screen_path::ScreenPath;
 use crate::time::UtcTime;
 
 /// File name of the list inside the session folder.
 pub const INDEX_FILE: &str = "index.tsv";
 
-const HEADER: &str = "nr\ttime_utc\tkind\ttitle\tapp\twidth\theight\tfile";
+/// Header before the screen path existed: still read, never written.
+const HEADER_V1: &str = "nr\ttime_utc\tkind\ttitle\tapp\twidth\theight\tfile";
+const HEADER: &str = "nr\ttime_utc\tkind\ttitle\tapp\twidth\theight\tfile\tpath";
 
 /// What was captured.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,6 +56,8 @@ pub struct Entry {
     pub height: u32,
     /// PNG file name inside the session folder.
     pub file: String,
+    /// How the screen came to be (for example `Help > About`); optional.
+    pub path: Option<ScreenPath>,
 }
 
 fn escape(s: &str) -> String {
@@ -96,7 +101,7 @@ pub fn format_index(entries: &[Entry]) -> String {
     out.push('\n');
     for e in entries {
         out.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
             e.nr,
             e.time.to_rfc3339(),
             e.kind.as_str(),
@@ -104,7 +109,10 @@ pub fn format_index(entries: &[Entry]) -> String {
             escape(&e.app_name),
             e.width,
             e.height,
-            e.file
+            e.file,
+            e.path
+                .as_ref()
+                .map_or_else(String::new, |p| escape(&p.written()))
         ));
     }
     out
@@ -147,9 +155,11 @@ fn parse_time(s: &str) -> Option<UtcTime> {
 /// `BadIndex` when the header or a line is damaged.
 pub fn parse_index(text: &str) -> Result<Vec<Entry>> {
     let mut lines = text.lines();
-    if lines.next() != Some(HEADER) {
-        return Err(bad(1, "missing or wrong header"));
-    }
+    let fields = match lines.next() {
+        Some(HEADER) => 9,
+        Some(HEADER_V1) => 8,
+        _ => return Err(bad(1, "missing or wrong header")),
+    };
     let mut out = Vec::new();
     for (i, line) in lines.enumerate() {
         let n = i + 2;
@@ -157,8 +167,8 @@ pub fn parse_index(text: &str) -> Result<Vec<Entry>> {
             continue;
         }
         let f: Vec<&str> = line.split('\t').collect();
-        if f.len() != 8 {
-            return Err(bad(n, "expected 8 fields"));
+        if f.len() != fields {
+            return Err(bad(n, "wrong number of fields"));
         }
         let kind = match f[2] {
             "screen" => Kind::Screen,
@@ -174,6 +184,12 @@ pub fn parse_index(text: &str) -> Result<Vec<Entry>> {
             width: f[5].parse().map_err(|_| bad(n, "bad width"))?,
             height: f[6].parse().map_err(|_| bad(n, "bad height"))?,
             file: f[7].to_string(),
+            path: match f.get(8).copied().unwrap_or("") {
+                "" => None,
+                text => Some(
+                    ScreenPath::parse(&unescape(text)).map_err(|_| bad(n, "bad screen path"))?,
+                ),
+            },
         });
     }
     Ok(out)

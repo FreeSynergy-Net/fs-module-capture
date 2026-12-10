@@ -13,6 +13,7 @@ use crate::index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
 use crate::naming::{capture_file_name, is_session_file_name};
 use crate::no_follow::open_no_follow;
 use crate::png_io::encode_png;
+use crate::screen_path::ScreenPath;
 use crate::source::{CaptureSource, ScreenId, WindowId};
 use crate::time::{Clock, SystemClock};
 use crate::zipper::bundle_zip;
@@ -129,6 +130,7 @@ impl Session {
             width: image.width(),
             height: image.height(),
             file,
+            path: None,
         };
         self.entries.push(entry.clone());
         if let Err(e) = self.write_index() {
@@ -138,6 +140,28 @@ impl Session {
             return Err(e);
         }
         Ok(entry)
+    }
+
+    /// Tells how capture number `nr` came to be on the screen (`None` takes the path away).
+    /// The list is written again; when that fails, the old path stays.
+    ///
+    /// # Errors
+    ///
+    /// `UnknownCapture` when no capture has this number; `Io` when the list cannot be written.
+    pub fn set_path(&mut self, nr: u32, path: Option<ScreenPath>) -> Result<Entry> {
+        let at = self
+            .entries
+            .iter()
+            .position(|e| e.nr == nr)
+            .ok_or_else(|| {
+                CaptureError::new(ErrorCode::UnknownCapture, format!("no capture number {nr}"))
+            })?;
+        let before = std::mem::replace(&mut self.entries[at].path, path);
+        if let Err(e) = self.write_index() {
+            self.entries[at].path = before;
+            return Err(e);
+        }
+        Ok(self.entries[at].clone())
     }
 
     /// Deletes capture number `nr` (file and list line).

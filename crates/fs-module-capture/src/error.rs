@@ -37,6 +37,8 @@ pub enum ErrorCode {
     NoShotWay,
     /// A whole screen was requested without explicit consent (see `FullScreenConsent`).
     FullScreenNotConfirmed,
+    /// The written screen path is empty or broken (see `ScreenPath`).
+    BadScreenPath,
 }
 
 impl ErrorCode {
@@ -59,6 +61,7 @@ impl ErrorCode {
             ErrorCode::BadIndex => "E_BAD_INDEX",
             ErrorCode::NoShotWay => "E_NO_SHOT_WAY",
             ErrorCode::FullScreenNotConfirmed => "E_FULL_SCREEN_NOT_CONFIRMED",
+            ErrorCode::BadScreenPath => "E_BAD_SCREEN_PATH",
         }
     }
 }

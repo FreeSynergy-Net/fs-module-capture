@@ -42,6 +42,7 @@ fn the_form_agrees_with_forms_txt_and_with_the_records() {
         width: 1,
         height: 1,
         file: "0001.png".into(),
+        path: None,
     });
     let mut sent: Vec<&str> = record.values.iter().map(|v| v.path.as_str()).collect();
     sent.sort_unstable();

@@ -2,6 +2,15 @@
 
 Version = tag.
 
+## 0.0.4
+
+- Optional screen path of a picture (user wish 10.12.2026): `ScreenPath` ("Help > About": the clicks that led to the screen), a new optional column `path` in `index.tsv` (lists without the column are still read), `Entry::path`, and `Session::set_path(nr, Option<ScreenPath>)` to tell it after the capture. New error code `E_BAD_SCREEN_PATH`. Breaking for a caller that builds `Entry` by hand or matches every `ErrorCode`.
+- No change to ways: `xcap` is still not offered in a Wayland session by `ListedWay`; the Wayland question is a separate card.
+
+## 0.0.3
+
+- `xcap` is opt-in (the registry index runner has no Wayland libraries); the own tests keep it through a self dev-dependency.
+
 ## 0.0.2
 
 - Windows is on for the release (MSI of the service, `windows-targets: x86_64`); `scripts/ci-no-screen-code.sh` proves the Windows build of the service has no xcap either (user rule: Windows always on).
