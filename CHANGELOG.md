@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.7
+
+- Release only: the release caller pin moves to the one that carries the signing purpose (the packages module refuses 0.0.6). No code change. Working version, not tried; the module may serve no data yet.
+
 ## 0.0.6
 
 - BREAKING (0.x): a new variant on an exhaustive public enum is a break. This version adds `ErrorCode::UnknownRedaction` and `ErrorCode::BadRedactionData`, and `ErrorCode` is now `#[non_exhaustive]` so future codes are no break; that attribute is itself a break for a caller that matches every `ErrorCode` without a wildcard arm. Both are covered by this version.
