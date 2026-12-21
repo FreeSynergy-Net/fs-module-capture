@@ -72,3 +72,14 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Surveys decision module dropped from the program scaffold · the decision module was dropped from the surveys scaffold, with a card to bring it back
 - [ ] 21.12. Tile forms for captures missing from the module catalog · no forms catalog with the tiles field map; channels still marked open although defined in the interface repo
 - [ ] 21.12. Windows link test for pictures missing · The reparse-point path used to read pictures has no test on Windows; needed before any Windows package
+- [ ] 21.12. Capture steps CA-1 to CA-8 · they replace the earlier CAP-1 to CAP-5; CA-1 is built and reviewed (started)
+- [ ] 21.12. Capture run profiles as data · the sealed profile (900 seconds) and session profile (120 seconds) are reviewed as closed data; the budget steps list is empty so the profiles clear nothing, and the changelog must say so (started)
+- [ ] 21.12. Live photo sessions on other people's machines before our own separation? · decide whether live sessions on other people's own machines are allowed (decision needed)
+- [ ] 21.12. Deny list may only grow · the deny list, window sizes and language are settings profiles named sealed and session; a stored profile may add names to the shipped deny list but never remove one
+- [ ] 21.12. Navigation inside the sealed run only · triggering menu items, tabs, rows and dialogs is allowed in the sealed run only; the deny list is raw name based; not built yet
+- [ ] 21.12. Photo session core, steps, starters and consent · template for the session, step objects, starter strategies, human start consent, default list as data
+- [ ] 21.12. Photo session of another program · PS-0 and PS-3 now, PS-1 after fs-lib-a11y is approved; live mode is blocked until AI helper processes run under their own OS user; the picture acceptance menu step on foreign programs is only ever started by a person, never by an agent
+- [ ] 21.12. Recommends field for the tool package · weak dependency field in the blueprint tool; only if asked for
+- [ ] 21.12. Same-OS-user programs count as persons · under the same-user rule every program of one OS user, including AI agents, counts as a person; to be covered in the security round before version 1
+- [ ] 21.12. Screen permission is a security module · the moved code grants screen capture; full test and review required before any release; MSRV 1.80 not checked
+- [ ] 21.12. Split the oversized session file · src/session.rs has 209 lines after new doc lines (limit 200); split when touched next
