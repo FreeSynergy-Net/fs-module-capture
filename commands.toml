@@ -1,0 +1,16 @@
+# Source of catalog/commands.json (`fs-blueprint commands`, never edit the JSON by hand). The module serves the read slice only: `capture.list`
+# (the screenshots of the capture folder, answered over the form source); the pictures are taken by the command-line tool (repo fs-tool-capture).
+module = "capture"
+contract = "capture"
+contract_version = "0.0.1"
+scope = "own-contract"
+form_source_level = 1
+
+[[commands]]
+capability = "capture.list"
+object = "Screenshot"
+activity = "View"
+call = "FormSource.invoke"
+label = "capture.cmd.list"
+access = "read"
+help = { topic = "capture-list", text = { en = "Lists the screenshots of the capture folder.", de = "Listet die Aufnahmen des Aufnahme-Ordners." } }
