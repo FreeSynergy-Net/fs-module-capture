@@ -5,10 +5,7 @@
 
 use std::ffi::OsString;
 
-use fs_rpc::{
-    ServerIdentity, ServerOptions, Serving, default_data_dir, prepare_data_dir,
-    run_until_signal_serving,
-};
+use fs_rpc::{ServerIdentity, ServerOptions, Serving, prepare_data_dir, run_until_signal_serving};
 
 use crate::service::CaptureService;
 
@@ -25,7 +22,7 @@ fn words(args: impl IntoIterator<Item = OsString>) -> Vec<OsString> {
         args.remove(0);
     }
     if !args.iter().any(|a| a == "--data")
-        && let Some(dir) = default_data_dir(&format!("modules/{PROGRAM}"))
+        && let Some(dir) = fs_module_capture::default_folder()
     {
         args.push("--data".into());
         args.push(dir.into_os_string());
