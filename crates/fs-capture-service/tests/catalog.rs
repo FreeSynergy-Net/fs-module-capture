@@ -2,10 +2,10 @@
 //!
 //! Pattern: Contract test – the files are the declaration, `fs_interfaces`/`fs_module` the contract.
 
-use fs_capture_service::{COMMAND_LIST, FORM_TILES, tile};
 use fs_interfaces::forms::find_key;
 use fs_module::{Access, CommandKind, read_commands};
 use fs_module_capture::{Entry, Kind, UtcTime};
+use fs_module_capture_service::{COMMAND_LIST, FORM_TILES, tile};
 use serde_json::Value;
 
 const COMMANDS: &str = include_str!("../../../catalog/commands.json");
