@@ -1104,22 +1104,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-capture-service"
-version = "0.0.9"
-dependencies = [
- "capnp",
- "capnp-rpc",
- "fs-interfaces",
- "fs-module",
- "fs-module-capture",
- "fs-rpc",
- "fs-types",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
 name = "fs-interfaces"
 version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -1201,6 +1185,22 @@ dependencies = [
  "toml",
  "xcap",
  "zip",
+]
+
+[[package]]
+name = "fs-module-capture-service"
+version = "0.0.9"
+dependencies = [
+ "capnp",
+ "capnp-rpc",
+ "fs-interfaces",
+ "fs-module",
+ "fs-module-capture",
+ "fs-rpc",
+ "fs-types",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

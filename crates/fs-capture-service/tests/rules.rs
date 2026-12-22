@@ -2,8 +2,8 @@
 //!
 //! Pattern: Specification test over `CaptureRules`.
 
-use fs_capture_service::{COMMAND_LIST, CaptureRules, device_owner};
 use fs_interfaces::module::{Actor, Ask, Caller, Context, RightsRules};
+use fs_module_capture_service::{COMMAND_LIST, CaptureRules, device_owner};
 use fs_rpc::READ_COMMAND;
 use fs_types::Utc;
 
