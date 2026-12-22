@@ -8,7 +8,7 @@
 
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::screen_path::ScreenPath;
-use crate::time::UtcTime;
+use fs_kernel_types::Utc;
 
 /// File name of the list inside the session folder.
 pub const INDEX_FILE: &str = "index.tsv";
@@ -43,7 +43,7 @@ pub struct Entry {
     /// Running number, starts at 1.
     pub nr: u32,
     /// Time of the capture (UTC).
-    pub time: UtcTime,
+    pub time: Utc,
     /// Screen or window.
     pub kind: Kind,
     /// Window title or screen name.
@@ -94,16 +94,26 @@ fn unescape(s: &str) -> String {
 }
 
 /// Writes the whole list as text.
+///
+/// # Errors
+///
+/// `BadIndex` when the instant of an entry has no text a list can hold (no calendar year 0-9999): nothing is written, so a list that
+/// is on disk stays readable and no capture of the person disappears with one bad entry.
 #[allow(clippy::format_push_string)] // moved code, unchanged
-#[must_use]
-pub fn format_index(entries: &[Entry]) -> String {
+pub fn format_index(entries: &[Entry]) -> Result<String> {
     let mut out = String::from(HEADER);
     out.push('\n');
     for e in entries {
+        let time = e.time.to_rfc3339().ok_or_else(|| {
+            CaptureError::new(
+                ErrorCode::BadIndex,
+                format!("capture {}: the time has no text a list can hold", e.nr),
+            )
+        })?;
         out.push_str(&format!(
             "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
             e.nr,
-            e.time.to_rfc3339(),
+            time,
             e.kind.as_str(),
             escape(&e.title),
             escape(&e.app_name),
@@ -115,37 +125,17 @@ pub fn format_index(entries: &[Entry]) -> String {
                 .map_or_else(String::new, |p| escape(&p.written()))
         ));
     }
-    out
+    Ok(out)
 }
 
 fn bad(line_no: usize, why: &str) -> CaptureError {
     CaptureError::new(ErrorCode::BadIndex, format!("line {line_no}: {why}"))
 }
 
-#[allow(clippy::many_single_char_names)] // date parts
-fn parse_time(s: &str) -> Option<UtcTime> {
-    // Only our own format: YYYY-MM-DDTHH:MM:SSZ
-    let b = s.as_bytes();
-    if b.len() != 20 || b[19] != b'Z' {
-        return None;
-    }
-    let num = |a: usize, z: usize| s.get(a..z)?.parse::<i64>().ok();
-    let (y, mo, d) = (num(0, 4)?, num(5, 7)?, num(8, 10)?);
-    let (h, mi, se) = (num(11, 13)?, num(14, 16)?, num(17, 19)?);
-    if y < 1970 || !(1..=12).contains(&mo) || !(1..=31).contains(&d) || h > 23 || mi > 59 || se > 60
-    {
-        return None;
-    }
-    // Civil date to days (Hinnant).
-    let y2 = if mo <= 2 { y - 1 } else { y };
-    let era = y2.div_euclid(400);
-    let yoe = y2 - era * 400;
-    let mp = if mo > 2 { mo - 3 } else { mo + 9 };
-    let doy = (153 * mp + 2) / 5 + d - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    let days = era * 146_097 + doe - 719_468;
-    let secs = days * 86_400 + h * 3600 + mi * 60 + se;
-    u64::try_from(secs).ok().map(UtcTime::from_unix)
+/// The instant of an index line: the canonical text of `Utc` (`2026-11-23T10:15:00.000Z`), or a whole-second text of an index written
+/// before (`2026-11-23T10:15:00Z`). Anything else is not an instant.
+fn parse_time(s: &str) -> Option<Utc> {
+    Utc::parse(s).ok()
 }
 
 /// Reads the list back. Damaged lines are an error, not silently skipped.

@@ -1248,6 +1248,7 @@ dependencies = [
 name = "fs-module-capture"
 version = "0.0.9"
 dependencies = [
+ "fs-kernel-types",
  "fs-lib-a11y",
  "fs-module-capture",
  "fs-rpc",

@@ -6,14 +6,15 @@
 use std::fs;
 use std::io::Read;
 
+use fs_kernel_types::{FixedClock, Utc};
 use fs_module_capture::{
-    parse_index, CaptureSource, ErrorCode, FakeSource, FixedClock, FullScreenConsent, ScreenId,
-    Session, UtcTime, WindowId, INDEX_FILE,
+    compact_stamp, parse_index, CaptureSource, ErrorCode, FakeSource, FullScreenConsent, ScreenId,
+    Session, WindowId, INDEX_FILE,
 };
 
 fn clock() -> Box<FixedClock> {
     // 2026-11-23T10:15:00Z
-    Box::new(FixedClock(UtcTime::from_unix(1_795_428_900)))
+    Box::new(FixedClock::at(Utc::from_millis(1_795_428_900_000)))
 }
 
 fn session(dir: &std::path::Path) -> Session {
@@ -224,14 +225,32 @@ fn zip_refuses_symlinked_capture_file() {
 
 #[test]
 fn time_formats() {
-    assert_eq!(UtcTime::from_unix(0).to_rfc3339(), "1970-01-01T00:00:00Z");
+    let text = |ms: i64| Utc::from_millis(ms).to_rfc3339();
+    assert_eq!(text(0).as_deref(), Some("1970-01-01T00:00:00.000Z"));
     assert_eq!(
-        UtcTime::from_unix(1_795_428_900).to_rfc3339(),
-        "2026-11-23T10:15:00Z"
+        text(1_795_428_900_000).as_deref(),
+        Some("2026-11-23T10:15:00.000Z")
     );
     assert_eq!(
-        UtcTime::from_unix(951_782_400).to_rfc3339(),
-        "2000-02-29T00:00:00Z"
+        text(951_782_400_000).as_deref(),
+        Some("2000-02-29T00:00:00.000Z")
+    );
+    assert_eq!(
+        compact_stamp(&Utc::from_millis(1_795_428_900_000)).as_deref(),
+        Some("20261123T101500Z")
+    );
+    // an index written before keeps whole seconds: the instant of a line is read from both texts
+    assert_eq!(
+        Utc::parse("2026-11-23T10:15:00Z")
+            .expect("whole seconds")
+            .millis(),
+        1_795_428_900_000
+    );
+    assert_eq!(
+        Utc::parse("2026-11-23T10:15:00.000Z")
+            .expect("millis")
+            .millis(),
+        1_795_428_900_000
     );
 }
 

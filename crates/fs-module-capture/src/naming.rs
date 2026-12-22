@@ -42,6 +42,15 @@ pub fn slug(text: &str) -> String {
     s
 }
 
+/// The whole-second stamp of an instant for a file name, `20261123T101500Z`; `None` for an instant no calendar year 0-9999 can show.
+#[must_use]
+pub fn compact_stamp(time: &fs_kernel_types::Utc) -> Option<String> {
+    let text = time.to_rfc3339()?;
+    // `2026-11-23T10:15:00.000Z`: the first 19 characters are the date and the second
+    let whole = text.get(..19)?;
+    Some(format!("{}Z", whole.replace(['-', ':'], "")))
+}
+
 /// `0007_20261123T101500Z_window_notepad_notes_txt.png`
 #[must_use]
 pub fn capture_file_name(nr: u32, compact_time: &str, kind: &str, title: &str) -> String {

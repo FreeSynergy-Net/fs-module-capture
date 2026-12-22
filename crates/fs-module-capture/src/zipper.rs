@@ -29,7 +29,7 @@ pub fn bundle_zip(dir: &Path, entries: &[Entry]) -> Result<Vec<u8>> {
     let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
 
     zip.start_file(INDEX_FILE, options).map_err(zip_err)?;
-    zip.write_all(format_index(entries).as_bytes())?;
+    zip.write_all(format_index(entries)?.as_bytes())?;
 
     let mut sorted: Vec<&Entry> = entries.iter().collect();
     sorted.sort_by_key(|e| e.nr);

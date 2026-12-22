@@ -29,7 +29,7 @@ pub fn tile(e: &Entry) -> RecordView {
         ("title", title),
         (PICTURE_FIELD, e.file.clone()),
         ("kind", e.kind.as_str().to_owned()),
-        ("time", e.time.to_rfc3339()),
+        ("time", e.time.to_rfc3339().unwrap_or_default()),
         ("nr", e.nr.to_string()),
         ("app_name", short(&e.app_name)),
         ("width", e.width.to_string()),

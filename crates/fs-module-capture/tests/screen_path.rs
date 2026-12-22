@@ -2,13 +2,13 @@
 //! and the older list (without the column) is still read.
 use fs_module_capture::{
     format_index, parse_index, CaptureSource, Entry, ErrorCode, FakeSource, FullScreenConsent,
-    Kind, ScreenPath, Session, UtcTime,
+    Kind, ScreenPath, Session,
 };
 
 fn entry(path: Option<ScreenPath>) -> Entry {
     Entry {
         nr: 1,
-        time: UtcTime::from_unix(0),
+        time: fs_kernel_types::Utc::from_millis(0),
         kind: Kind::Window,
         title: "About".into(),
         app_name: "app".into(),
@@ -28,7 +28,8 @@ fn a_path_is_written_to_the_list_and_read_back() {
             nr: 2,
             ..entry(None)
         },
-    ]);
+    ])
+    .unwrap();
     let back = parse_index(&text).unwrap();
     assert_eq!(back[0], with);
     assert_eq!(back[1].path, None);
@@ -78,4 +79,20 @@ fn the_path_can_be_set_and_taken_away_after_the_capture() {
         ErrorCode::UnknownCapture
     );
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn an_instant_a_list_cannot_hold_is_refused_at_the_write_and_the_list_on_disk_still_reads() {
+    let good = entry(None);
+    let on_disk = format_index(std::slice::from_ref(&good)).unwrap();
+    let bad = Entry {
+        nr: 2,
+        // year 10000: no calendar year 0-9999 shows it
+        time: fs_kernel_types::Utc::from_millis(253_402_300_800_000),
+        ..entry(None)
+    };
+    let refused = format_index(&[good.clone(), bad]).unwrap_err();
+    assert_eq!(refused.code(), ErrorCode::BadIndex);
+    // nothing was written by the refusal: the text that was there reads as before
+    assert_eq!(parse_index(&on_disk).unwrap(), vec![good]);
 }

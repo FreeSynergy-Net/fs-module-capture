@@ -4,7 +4,7 @@
 
 use fs_kernel_interfaces::forms::find_key;
 use fs_kernel_module::{Access, CommandKind, read_commands};
-use fs_module_capture::{Entry, Kind, UtcTime};
+use fs_module_capture::{Entry, Kind};
 use fs_module_capture_service::{COMMAND_LIST, FORM_TILES, tile};
 use serde_json::Value;
 
@@ -35,7 +35,7 @@ fn the_form_agrees_with_forms_txt_and_with_the_records() {
     // every declared field is a value of a record, and no record has an undeclared one
     let record = tile(&Entry {
         nr: 1,
-        time: UtcTime::from_unix(0),
+        time: fs_kernel_types::Utc::from_millis(0),
         kind: Kind::Window,
         title: "t".into(),
         app_name: "a".into(),

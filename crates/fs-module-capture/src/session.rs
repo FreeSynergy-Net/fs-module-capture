@@ -10,13 +10,13 @@ use crate::consent::FullScreenConsent;
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
 use crate::index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
-use crate::naming::{capture_file_name, is_session_file_name};
+use crate::naming::{capture_file_name, compact_stamp, is_session_file_name};
 use crate::no_follow::open_no_follow;
 use crate::png_io::encode_png;
 use crate::screen_path::ScreenPath;
 use crate::source::{CaptureSource, ScreenId, WindowId};
-use crate::time::{Clock, SystemClock};
 use crate::zipper::bundle_zip;
+use fs_kernel_types::{Clock, SystemClock};
 
 /// The largest picture [`Session::picture`] hands out.
 pub const MAX_PICTURE_BYTES: u64 = 64 * 1024 * 1024;
@@ -116,7 +116,13 @@ impl Session {
     ) -> Result<Entry> {
         let nr = self.entries.iter().map(|e| e.nr).max().unwrap_or(0) + 1;
         let time = self.clock.now();
-        let file = capture_file_name(nr, &time.to_compact(), kind.as_str(), title);
+        let stamp = compact_stamp(&time).ok_or_else(|| {
+            CaptureError::new(
+                ErrorCode::Io,
+                "the clock gave no instant a file name can show",
+            )
+        })?;
+        let file = capture_file_name(nr, &stamp, kind.as_str(), title);
         let png = encode_png(image)?;
         let mut f = crate::private::create_private_file(&self.dir.join(&file))?;
         f.write_all(&png)?;
@@ -240,8 +246,10 @@ impl Session {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(e.into()),
         }
+        // the text first: an entry that cannot be written leaves the list on disk as it is
+        let text = format_index(&self.entries)?;
         let mut f = crate::private::create_private_file(&tmp)?;
-        f.write_all(format_index(&self.entries).as_bytes())?;
+        f.write_all(text.as_bytes())?;
         f.sync_all()?;
         drop(f);
         fs::rename(&tmp, self.dir.join(INDEX_FILE))?;

@@ -23,6 +23,7 @@ png = "=0.18.1"
 zip = { version = "=9.8.1", default-features = false, features = ["deflate"] }
 xcap = { version = "=0.9.11", optional = true }
 fs-lib-a11y = { version = "0.0.1", registry = "freesynergy", optional = true }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 toml = { version = "=1.2.2", optional = true }
 
 # The open flags that refuse a link (already in the graph of the service through fs-rpc).

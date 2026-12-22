@@ -40,7 +40,6 @@ mod redaction;
 mod screen_path;
 mod session;
 mod source;
-mod time;
 mod way;
 #[cfg(feature = "xcap")]
 mod xcap_source;
@@ -56,7 +55,7 @@ pub use folder::{default_folder, folder_from};
 pub use image::Image;
 pub use index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
 pub use listed::ListedWay;
-pub use naming::{capture_file_name, slug, MAX_SLUG_LEN};
+pub use naming::{capture_file_name, compact_stamp, slug, MAX_SLUG_LEN};
 pub use png_io::encode_png;
 #[cfg(feature = "session")]
 pub use redaction::{
@@ -68,7 +67,6 @@ pub use redaction::{
 pub use screen_path::ScreenPath;
 pub use session::{Session, MAX_PICTURE_BYTES};
 pub use source::{CaptureSource, ScreenId, ScreenInfo, WindowId, WindowInfo};
-pub use time::{Clock, FixedClock, SystemClock, UtcTime};
 pub use way::{ShotWay, ShotWays, WayName};
 #[cfg(feature = "xcap")]
 pub use xcap_source::XcapSource;
