@@ -2,7 +2,7 @@
 
 Version = tag.
 
-## Unreleased
+## 0.0.10
 
 - Changed (breaking, pre-V1 working version, only lightly tested, may change): move 8, ONE clock and ONE instant: the module's own `Clock`, `SystemClock`, `FixedClock` and `UtcTime` are gone (module `time` deleted); `Session::open_with_clock` takes a `fs_kernel_types::Clock`, `Entry::time` is a `fs_kernel_types::Utc`. New `compact_stamp(&Utc)` for the file name (`20261123T101500Z`, whole seconds as before). Changed (behaviour): the capture list (`index.tsv`) writes the instant as the canonical text of `Utc` with milliseconds (`2026-11-23T10:15:00.000Z`); a list written before (whole seconds) is still read. `format_index` now returns a `Result`: an entry whose instant has no text a list can hold (no calendar year 0-9999) is refused with `BadIndex` before anything is written, so the list on disk stays readable.
 

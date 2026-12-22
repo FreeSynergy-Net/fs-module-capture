@@ -22,5 +22,5 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "module": "capture",
   "scope": "own-contract",
-  "version": "0.0.9"
+  "version": "0.0.10"
 }

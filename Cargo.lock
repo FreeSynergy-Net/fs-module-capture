@@ -1246,7 +1246,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-capture"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "fs-kernel-types",
  "fs-lib-a11y",
@@ -1262,7 +1262,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-capture-service"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "capnp",
  "capnp-rpc",
