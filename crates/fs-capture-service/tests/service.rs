@@ -7,7 +7,7 @@ use std::ffi::OsString;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_module_capture::{Image, Kind, Session};
 use fs_module_capture_service::{FORM_TILES, serve_command};
 use fs_rpc::{connect, stop_server};

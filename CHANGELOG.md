@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Changed (breaking, pre-V1 working version, only lightly tested, may change): PORT (not a pin round) of the capture service to the 0.8 contract family: fs-kernel-interfaces 0.8.6, fs-kernel-types 0.2.5, fs-rpc 0.14.4, fs-kernel-module 0.8.6 (the retired names fs-interfaces, fs-types and fs-module are gone; paths fs_kernel_*). `CaptureCore` now implements `ModuleRead` (the reads and the declaration of `catalog/commands.json`, embedded as `data/commands.json`) and `ModuleCore` (`apply` over the stamped command, `revert` and `command_of`); `CaptureRules` decides through `Decide<Ask>` (`Ruling::Yes(Allowed)` / `No(Denied)`) and keeps `hidden`. The service crate is `publish = false` (it ships as a package) and reads `catalog/commands.json` directly: no second copy. Changed (behaviour, stricter): the person check is `Context::in_person`, which also refuses a person's connection that carries a run or is the seat of a module (before: the actor alone); new rows prove both. Otherwise the rights are the same: only the owner of the device, on a living connection, and only to read; every other command key is refused (fail closed).
+
 ## 0.0.9
 
 - Added: `default_folder()` (and `folder_from`) is the ONE definition of the capture folder of a person (`$XDG_DATA_HOME/freesynergy/modules/capture`, `%LOCALAPPDATA%\FreeSynergy\modules\capture` on Windows). The service now takes its default folder from it, and the command-line tool will use it, so a picture the tool takes shows in the grid. A test (dev-dependency `fs-rpc`) keeps the rule equal to `fs_rpc::default_data_dir`. No other change. Working version, only lightly tested.

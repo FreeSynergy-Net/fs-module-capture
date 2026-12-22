@@ -1,9 +1,9 @@
 //! The files of `catalog/` agree with the contract and with the code.
 //!
-//! Pattern: Contract test – the files are the declaration, `fs_interfaces`/`fs_module` the contract.
+//! Pattern: Contract test – the files are the declaration, `fs_kernel_interfaces`/`fs_module` the contract.
 
-use fs_interfaces::forms::find_key;
-use fs_module::{Access, CommandKind, read_commands};
+use fs_kernel_interfaces::forms::find_key;
+use fs_kernel_module::{Access, CommandKind, read_commands};
 use fs_module_capture::{Entry, Kind, UtcTime};
 use fs_module_capture_service::{COMMAND_LIST, FORM_TILES, tile};
 use serde_json::Value;

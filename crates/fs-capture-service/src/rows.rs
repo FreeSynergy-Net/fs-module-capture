@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter (Projection) – an `Entry` as a `RecordView` by the field names of `catalog/forms.json`.
 
-use fs_interfaces::module::{RecordView, Value};
+use fs_kernel_interfaces::module::{RecordView, Value};
 use fs_module_capture::Entry;
 
 /// The field that carries the picture (`preview` of the form); `FormSource.blob` answers its bytes.

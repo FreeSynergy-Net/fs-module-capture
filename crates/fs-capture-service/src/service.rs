@@ -6,11 +6,11 @@
 
 use std::path::PathBuf;
 
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use fs_rpc::{
     ActorOfConnection, Caller, CallerError, FixedPerson, Guarded, LOCAL_OWNER, OsUserIsPerson,
     PerConnection, Ports,
 };
-use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 
 use crate::core::CaptureCore;
 use crate::rules::CaptureRules;

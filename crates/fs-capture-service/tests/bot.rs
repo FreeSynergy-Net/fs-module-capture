@@ -3,8 +3,8 @@
 //! Pattern: Specification test over the capability `CaptureService` hands a connection (in process, no socket).
 
 use capnp::capability::FromClientHook as _;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::Actor;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::Actor;
 use fs_module_capture::{Image, Kind, Session};
 use fs_module_capture_service::{CaptureService, PICTURE_FIELD};
 use fs_rpc::{Caller, PerConnection};

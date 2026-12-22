@@ -4,9 +4,12 @@
 //! only to READ. Every other command key is refused (fail closed): a command that takes or removes a picture cannot reach the
 //! core even if one were added there without a rule here.
 
-use fs_interfaces::module::{Actor, Ask, Caller, Context, HiddenReason, RightsRules, Verdict};
-use fs_rpc::{READ_COMMAND, WATCH_COMMAND};
-use fs_types::PersonRef;
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::module::{
+    Allowed, Ask, Caller, Context, Denied, HiddenReason, READ_COMMAND, RightsRules, Verdict,
+    WATCH_COMMAND,
+};
+use fs_kernel_types::PersonRef;
 
 use crate::core::COMMAND_LIST;
 
@@ -37,24 +40,31 @@ impl CaptureRules {
 
     /// Why `who` may not, or `None` if `who` is the owner.
     fn refusal(&self, who: &Context) -> Option<&'static str> {
-        if who.actor != Actor::Person {
+        if !who.in_person() {
             return Some(NOT_A_PERSON);
         }
-        if !matches!(who.caller, Caller::Connection { .. }) {
+        if !matches!(who.caller(), Caller::Connection { .. }) {
             return Some(NO_CONNECTION);
         }
-        (who.person != self.owner).then_some(NOT_THE_OWNER)
+        (who.person() != &self.owner).then_some(NOT_THE_OWNER)
+    }
+}
+
+impl Decide<Ask<'_>> for CaptureRules {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, ask: &Ask<'_>) -> Verdict {
+        let why = self
+            .refusal(ask.who)
+            .or_else(|| (!READS.contains(&ask.command)).then_some(READ_ONLY));
+        why.map_or(Ruling::Yes(Allowed::new()), |reason| {
+            Ruling::No(Denied::fixed(reason))
+        })
     }
 }
 
 impl RightsRules for CaptureRules {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
-        let why = self
-            .refusal(ask.who)
-            .or_else(|| (!READS.contains(&ask.command)).then_some(READ_ONLY));
-        why.map_or(Verdict::Allow, Verdict::deny)
-    }
-
     fn hidden(&self, who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
         self.refusal(who).map(|_| HiddenReason::NoRight)
     }
