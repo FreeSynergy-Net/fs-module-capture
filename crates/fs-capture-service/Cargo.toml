@@ -1,5 +1,5 @@
 [package]
-name = "fs-capture-service"
+name = "fs-module-capture-service"
 description = "The capture module as a service of FreeSynergy: serves the screenshots of the person's capture folder as a form source (read only; it takes no pictures). Built with help from Claude (AI)."
 version.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ publish = ["freesynergy"]
 authors = ["FreeSynergy <support@freesynergy.net>"]
 
 [lib]
-name = "fs_capture_service"
+name = "fs_module_capture_service"
 
 [[bin]]
 name = "fs-capture-service"
