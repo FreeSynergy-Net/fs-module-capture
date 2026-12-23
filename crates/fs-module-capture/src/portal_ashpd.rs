@@ -44,19 +44,34 @@ fn file_path(uri: &str) -> Result<PathBuf> {
     String::from_utf8(out).map(PathBuf::from).map_err(backend)
 }
 
-/// A PNG from the portal, at most [`MAX_PICTURE_BYTES`] of pixels, as an [`Image`].
+/// A PNG from the portal as an [`Image`]. The file is opened without following a link and must be a plain file (a pipe under that name never blocks the open),
+/// at most [`MAX_PICTURE_BYTES`] long; the decoder is limited to the same number of bytes of pixels.
 fn read_png(path: &std::path::Path) -> Result<Image> {
-    let file = std::fs::File::open(path).map_err(backend)?;
+    let file = crate::no_follow::open_no_follow(path).map_err(backend)?;
+    if !file.metadata().map_err(backend)?.is_file() {
+        return Err(backend(
+            "the portal answered something that is not a plain file",
+        ));
+    }
     let mut bytes = Vec::new();
-    // the decoder limit counts pixels; the file itself is bounded too, so a huge file is refused before decoding
     file.take(MAX_PICTURE_BYTES + 1)
         .read_to_end(&mut bytes)
         .map_err(backend)?;
     if bytes.len() as u64 > MAX_PICTURE_BYTES {
         return Err(backend("the portal picture is larger than the limit"));
     }
-    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
-    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
+    decode_png(bytes)
+}
+
+/// The pixels of a PNG as RGBA: palette, grayscale, 16 bit and transparency are all brought to 8 bit; decoded size bounded by [`MAX_PICTURE_BYTES`].
+fn decode_png(bytes: Vec<u8>) -> Result<Image> {
+    let mut decoder = png::Decoder::new_with_limits(
+        std::io::Cursor::new(bytes),
+        png::Limits {
+            bytes: usize::try_from(MAX_PICTURE_BYTES).map_err(backend)?,
+        },
+    );
+    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
     let mut reader = decoder.read_info().map_err(backend)?;
     let mut buffer = vec![
         0;
@@ -66,7 +81,7 @@ fn read_png(path: &std::path::Path) -> Result<Image> {
     ];
     let info = reader.next_frame(&mut buffer).map_err(backend)?;
     buffer.truncate(info.buffer_size());
-    let rgba = match info.color_type {
+    let rgba: Vec<u8> = match info.color_type {
         png::ColorType::Rgba => buffer,
         png::ColorType::Rgb => buffer
             .as_chunks::<3>()
@@ -74,10 +89,15 @@ fn read_png(path: &std::path::Path) -> Result<Image> {
             .iter()
             .flat_map(|p| [p[0], p[1], p[2], 255])
             .collect(),
-        _ => {
-            return Err(backend(
-                "the portal picture has a colour type this way cannot read",
-            ))
+        png::ColorType::Grayscale => buffer.iter().flat_map(|g| [*g, *g, *g, 255]).collect(),
+        png::ColorType::GrayscaleAlpha => buffer
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .flat_map(|p| [p[0], p[0], p[0], p[1]])
+            .collect(),
+        png::ColorType::Indexed => {
+            return Err(backend("the portal picture stayed indexed after expansion"));
         }
     };
     Image::new(info.width, info.height, rgba)
@@ -101,7 +121,72 @@ impl PortalAsk for AshpdPortal {
 
 #[cfg(test)]
 mod tests {
-    use super::file_path;
+    use super::{decode_png, file_path};
+
+    fn png_of(color: png::ColorType, depth: png::BitDepth, data: &[u8]) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut encoder = png::Encoder::new(&mut out, 2, 1);
+        encoder.set_color(color);
+        encoder.set_depth(depth);
+        encoder
+            .write_header()
+            .unwrap()
+            .write_image_data(data)
+            .unwrap();
+        out
+    }
+
+    #[test]
+    fn grayscale_gray_alpha_and_sixteen_bit_pictures_are_read_as_rgba() {
+        let gray = decode_png(png_of(
+            png::ColorType::Grayscale,
+            png::BitDepth::Eight,
+            &[10, 200],
+        ))
+        .unwrap();
+        assert_eq!(gray.rgba(), [10, 10, 10, 255, 200, 200, 200, 255]);
+        let ga = decode_png(png_of(
+            png::ColorType::GrayscaleAlpha,
+            png::BitDepth::Eight,
+            &[10, 5, 200, 6],
+        ))
+        .unwrap();
+        assert_eq!(ga.rgba(), [10, 10, 10, 5, 200, 200, 200, 6]);
+        let deep = decode_png(png_of(
+            png::ColorType::Rgb,
+            png::BitDepth::Sixteen,
+            &[1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0],
+        ))
+        .unwrap();
+        assert_eq!((deep.width(), deep.height()), (2, 1));
+        assert_eq!(deep.rgba().len(), 8);
+    }
+
+    #[test]
+    fn a_pipe_or_a_link_under_the_portal_path_is_refused_and_does_not_block() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let real = dir.path().join("real.png");
+        std::fs::write(
+            &real,
+            png_of(png::ColorType::Grayscale, png::BitDepth::Eight, &[1, 2]),
+        )
+        .unwrap();
+        let link = dir.path().join("link.png");
+        symlink(&real, &link).unwrap();
+        assert!(super::read_png(&link).is_err());
+        assert!(super::read_png(&real).is_ok());
+        let pipe = dir.path().join("pipe.png");
+        rustix::fs::mknodat(
+            rustix::fs::CWD,
+            &pipe,
+            rustix::fs::FileType::Fifo,
+            rustix::fs::Mode::from_bits_truncate(0o600),
+            0,
+        )
+        .unwrap();
+        assert!(super::read_png(&pipe).is_err());
+    }
 
     #[test]
     fn a_file_uri_is_decoded_and_another_scheme_is_refused() {
