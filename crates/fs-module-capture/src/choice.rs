@@ -27,6 +27,12 @@ impl ChoiceKey {
         ChoiceKey(format!("screen:{}", id.0))
     }
 
+    /// The key of the one row of the portal way ("ask the system").
+    #[must_use]
+    pub fn portal_ask() -> Self {
+        ChoiceKey("portal:ask".to_owned())
+    }
+
     /// The text of the key.
     #[must_use]
     pub fn as_str(&self) -> &str {

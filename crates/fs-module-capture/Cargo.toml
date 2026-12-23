@@ -17,6 +17,8 @@ default = []
 xcap = ["dep:xcap"]
 # Redaction of a photo session (PS-3): the places come from fs-lib-a11y, the shipped lists are TOML.
 session = ["dep:fs-lib-a11y", "dep:toml"]
+# The Wayland way (CAP-2): the system's own screenshot dialog over the XDG desktop portal (local D-Bus only, always interactive).
+portal = ["dep:ashpd", "dep:futures-lite"]
 
 [dependencies]
 png = "=0.18.1"
@@ -28,6 +30,9 @@ toml = { version = "=1.2.2", optional = true }
 
 # The open flags that refuse a link (already in the graph of the service through fs-rpc).
 [target.'cfg(unix)'.dependencies]
+# the portal is a Linux desktop service: no ashpd or zbus on Windows (the feature is then empty); the same `async-io` runtime as xcap's own ashpd, so the two never clash
+ashpd = { version = "=0.14.3", optional = true, default-features = false, features = ["async-io", "screenshot"] }
+futures-lite = { version = "2", optional = true, default-features = false }
 rustix = { version = "1", default-features = false, features = ["std", "fs"] }
 
 [dev-dependencies]

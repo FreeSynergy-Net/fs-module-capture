@@ -34,6 +34,9 @@ mod listed;
 mod naming;
 mod no_follow;
 mod png_io;
+mod portal;
+#[cfg(all(feature = "portal", unix))]
+mod portal_ashpd;
 mod private;
 #[cfg(feature = "session")]
 mod redaction;
@@ -57,6 +60,9 @@ pub use index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
 pub use listed::ListedWay;
 pub use naming::{capture_file_name, compact_stamp, slug, MAX_SLUG_LEN};
 pub use png_io::encode_png;
+pub use portal::{PortalAsk, PortalRequest, PortalWay};
+#[cfg(all(feature = "portal", unix))]
+pub use portal_ashpd::AshpdPortal;
 #[cfg(feature = "session")]
 pub use redaction::{
     Blackened, ContentRoles, Cover, DropReason, Identity, Judgement, Margin, NameList, NamedNodes,

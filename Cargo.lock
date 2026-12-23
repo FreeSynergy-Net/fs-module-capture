@@ -1248,10 +1248,12 @@ dependencies = [
 name = "fs-module-capture"
 version = "0.0.10"
 dependencies = [
+ "ashpd",
  "fs-kernel-types",
  "fs-lib-a11y",
  "fs-module-capture",
  "fs-rpc",
+ "futures-lite",
  "png",
  "rustix 1.1.6",
  "tempfile",
