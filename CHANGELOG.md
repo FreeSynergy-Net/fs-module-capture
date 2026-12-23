@@ -5,6 +5,7 @@ Version = tag.
 ## Unreleased
 
 - Added (additive; AI-assisted by Claude Sonnet 5.5): the portal way for Wayland: `PortalWay` over the seam `PortalAsk` (offered only in a Wayland session, always interactive: `PortalRequest::interactive()` is the only constructor; one row "ask the system" in the window list, no whole-screen row, no permit needed because the system's dialog is the person's act) and, in the feature `portal` on unix, `AshpdPortal` (the XDG desktop portal over local D-Bus, ashpd 0.14.3 with the same async-io runtime as xcap; the picture file is the system's, read once, never deleted). Card CAP-2.
+- Changed (breaking, pre-V1 working version, only lightly tested, may change): the declared minimum Rust is 1.95 (`rust-version`), the value the 0.8.6 kernel crates require (it said 1.89 before).
 
 ## 0.0.10
 

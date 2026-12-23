@@ -5,7 +5,7 @@ version.workspace = true
 license.workspace = true
 repository.workspace = true
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.95"
 publish = false
 authors = ["FreeSynergy <support@freesynergy.net>"]
 
