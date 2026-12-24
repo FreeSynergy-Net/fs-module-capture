@@ -74,3 +74,6 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Windows link test for pictures missing · The reparse-point path used to read pictures has no test on Windows; needed before any Windows package
 - [ ] 23.12. CAP-2 K2 (advisors): the portal's picture file stays where the system put it; tell the person WHERE it is (a text object with the path) - not built.
 - [ ] 23.12. CAP-2 K3 (advisors): the real run of the portal way on the user's desktop (where GNOME/KDE put the file, one picture as evidence) - human-started, open.
+- [ ] K1 (Advisor4, 24.12.2026): `serve.rs` turns the checked `PrivateDataDir` back into a `PathBuf` for `CaptureService::new`; keep the checked value in the service once the rpc split lands.
+- [ ] The hand-added `catalog_version` line in `catalog/commands.json` stays until the typed catalog writer (tool, C8, waits for fs-kernel-module 0.10.0) makes the file; then regenerate with `fs-blueprint commands`.
+- [ ] Not proven yet (24.12.2026 container proof): the starter was installed with `--nodeps`, the rpms were unsigned, and no person was set up, so no real picture was read through a person connection.
