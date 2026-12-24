@@ -8,9 +8,10 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_service_shell::edge_way;
 use fs_module_capture::{Image, Kind, Session};
 use fs_module_capture_service::{FORM_TILES, serve_command};
-use fs_rpc::{connect, stop_server};
+use fs_rpc::{Reach, connect, stop_server};
 
 async fn page_ids(
     client: &form_source::Client,
@@ -83,7 +84,8 @@ fn lists_and_hands_out_the_pictures_and_nothing_else() {
         .build()
         .unwrap();
     tokio::task::LocalSet::new().block_on(&rt, async {
-        let connection = connect::<form_source::Client>(&socket).await.unwrap();
+        let reach = Reach::named(edge_way(), socket.to_str().unwrap());
+        let connection = connect::<form_source::Client>(&reach).await.unwrap();
         let client = &connection.client;
         assert_eq!(
             page_ids(client, FORM_TILES, "all").await.unwrap(),
@@ -112,7 +114,7 @@ fn lists_and_hands_out_the_pictures_and_nothing_else() {
             assert!(refused(client, command).await, "{command} was run");
         }
         assert!(!refused(client, "capture.list").await);
-        stop_server(&socket).await.unwrap();
+        stop_server(&reach).await.unwrap();
     });
     assert_eq!(thread.join().unwrap(), 0);
     assert_eq!(Session::open(&data).unwrap().entries().len(), 1);

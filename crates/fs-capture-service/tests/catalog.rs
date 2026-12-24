@@ -3,7 +3,7 @@
 //! Pattern: Contract test – the files are the declaration, `fs_kernel_interfaces`/`fs_module` the contract.
 
 use fs_kernel_interfaces::forms::find_key;
-use fs_kernel_module::{Access, CommandKind, read_commands};
+use fs_kernel_module::{Access, CommandKind, ModuleCatalog};
 use fs_module_capture::{Entry, Kind};
 use fs_module_capture_service::{COMMAND_LIST, FORM_TILES, tile};
 use serde_json::Value;
@@ -58,7 +58,9 @@ fn the_form_agrees_with_forms_txt_and_with_the_records() {
 
 #[test]
 fn the_host_set_offers_reading_only() {
-    let set = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
+    let set = ModuleCatalog::parse(COMMANDS)
+        .unwrap()
+        .declared_commands(|_| CommandKind::Record);
     assert_eq!(
         set.len(),
         1,

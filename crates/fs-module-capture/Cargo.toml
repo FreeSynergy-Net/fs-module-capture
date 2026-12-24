@@ -38,6 +38,6 @@ rustix = { version = "1", default-features = false, features = ["std", "fs"] }
 [dev-dependencies]
 tempfile = "3"
 # Only for the parity test (tests/folder_parity.rs): the folder rule of the service stack and ours must stay equal. Never in a normal build.
-fs-rpc = { version = "0.14.4", registry = "freesynergy" }
+fs-rpc = { version = "0.17", registry = "freesynergy" }
 # Own tests and clippy of the workspace keep the xcap adapter in the build (a path dev-dependency on itself is dropped when packaged).
 fs-module-capture = { path = ".", features = ["xcap", "session"] }

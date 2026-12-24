@@ -11,10 +11,7 @@ use fs_kernel_types::Utc;
 use fs_module_capture_service::{COMMAND_LIST, CaptureRules, device_owner};
 
 fn who(actor: Actor) -> Context {
-    let caller = Caller::Connection {
-        system_id: "1000".into(),
-        system_name: None,
-    };
+    let caller = Caller::Connection(fs_kernel_way::Caller::made_up("1000", None));
     Context::from_connection(caller, actor, device_owner())
 }
 

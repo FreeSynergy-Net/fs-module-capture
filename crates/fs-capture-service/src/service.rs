@@ -7,9 +7,9 @@
 use std::path::PathBuf;
 
 use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
+use fs_kernel_way::{Caller, CallerError};
 use fs_rpc::{
-    ActorOfConnection, Caller, CallerError, FixedPerson, Guarded, LOCAL_OWNER, OsUserIsPerson,
-    PerConnection, Ports,
+    ActorOfConnection, FixedPerson, Guarded, LOCAL_OWNER, OsUserIsPerson, PerConnection, Ports,
 };
 
 use crate::core::CaptureCore;

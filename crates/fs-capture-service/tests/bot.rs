@@ -5,9 +5,10 @@
 use capnp::capability::FromClientHook as _;
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::Actor;
+use fs_kernel_way::Caller;
 use fs_module_capture::{Image, Kind, Session};
 use fs_module_capture_service::{CaptureService, PICTURE_FIELD};
-use fs_rpc::{Caller, PerConnection};
+use fs_rpc::PerConnection;
 
 async fn blob_answers(client: &form_source::Client, record: &str) -> bool {
     let mut request = client.blob_request();
@@ -34,7 +35,7 @@ fn a_bot_connection_gets_nothing_for_blob() {
             let mut service =
                 CaptureService::with_actor(dir.path().to_path_buf(), move |_: &Caller| actor);
             let client = service
-                .bootstrap(&Caller::new("1000", None))
+                .bootstrap(&Caller::made_up("1000", None))
                 .cast_to::<form_source::Client>();
             assert_eq!(blob_answers(&client, &file).await, may, "{actor:?}");
         }

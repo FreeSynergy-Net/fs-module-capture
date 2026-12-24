@@ -16,7 +16,7 @@ use fs_kernel_interfaces::module::{
     ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, StepRef,
 };
 use fs_kernel_interfaces::object::Stamped;
-use fs_kernel_module::{CommandKind, declaration, read_commands};
+use fs_kernel_module::{CommandKind, ModuleCatalog, declaration};
 use fs_kernel_types::Utc;
 use fs_module_capture::{CaptureError, ErrorCode, Session};
 
@@ -38,11 +38,13 @@ fn refuse(kind: &str, status: u16, detail: &str) -> Refusal {
 }
 
 /// What `catalog/commands.json` declares (read from the file at build time; the service is a package, not a published crate): the one read command `capture.list`.
+///
+/// # Panics
+/// Never for the shipped file: a test holds that it reads and declares completely.
 fn declared() -> Declaration {
-    let commands = read_commands(include_str!("../../../catalog/commands.json"), |_| {
-        CommandKind::Set
-    })
-    .expect("the catalog commands.json reads");
+    let commands = ModuleCatalog::parse(include_str!("../../../catalog/commands.json"))
+        .expect("the catalog commands.json reads")
+        .declared_commands(|_| CommandKind::Set);
     declaration(&commands).expect("the catalog commands.json declares every command completely")
 }
 

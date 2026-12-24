@@ -5,7 +5,9 @@
 
 use std::ffi::OsString;
 
-use fs_rpc::{ServerIdentity, ServerOptions, Serving, prepare_data_dir, run_until_signal_serving};
+use fs_kernel_service_shell::edge_way;
+use fs_kernel_types::{CheckedName as _, ProviderName};
+use fs_rpc::{PrivateDataDir, ServerIdentity, ServerOptions, Serving, run_until_signal_serving};
 
 use crate::service::CaptureService;
 
@@ -31,9 +33,16 @@ fn words(args: impl IntoIterator<Item = OsString>) -> Vec<OsString> {
 }
 
 /// Run the server with `args`; the exit code: 0 after a signal or `--help`, 2 for a mistake in the words, 1 when serving failed.
+///
+/// # Panics
+/// Never: `PROGRAM` is a fixed provider name (a test of the crate holds it).
 #[must_use]
 pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
-    let options = match ServerOptions::parse(PROGRAM, words(args)) {
+    let options = match ServerOptions::parse(
+        edge_way(),
+        &ProviderName::parse(PROGRAM).expect("the socket name of this module is a provider name"),
+        words(args),
+    ) {
         Ok(Some(options)) => options,
         Ok(None) => {
             println!("{USAGE}");
@@ -48,7 +57,9 @@ pub fn serve_command(args: impl IntoIterator<Item = OsString>) -> i32 {
     let serving =
         Serving::new(ServerIdentity::new(NAME, env!("CARGO_PKG_VERSION"))).with_heartbeat();
     let served = run_until_signal_serving(&socket, serving, || async move {
-        Ok(CaptureService::new(prepare_data_dir(&data)?))
+        Ok(CaptureService::new(
+            PrivateDataDir::prepare(&data)?.path().to_path_buf(),
+        ))
     });
     match served {
         Ok(()) => 0,
