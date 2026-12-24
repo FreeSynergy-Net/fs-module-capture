@@ -8,7 +8,7 @@ Built with help from Claude (AI).
 Deutsch: [README.de.md](README.de.md).
 
 This is the module of FreeSynergy for screen contents. The code was moved here unchanged from the
-repository `fs-capture`; the command line is the second binary `fs-capture-take` of this repository (it was the tool repository `fs-tool-capture`, now retired).
+repository `fs-capture`; the command line is the second binary `fs-capture-take` of this repository (it was a separate tool repository, now retired).
 
 Two crates:
 
@@ -16,7 +16,7 @@ Two crates:
   adapter (feature `xcap`, opt-in) is one implementation, `FakeSource` gives fixed pictures
   for tests. No type of the backend crate is part of the API.
   `ShotWays` picks the first `ShotWay` offered in the session; `ListedWay` is a way over a `CaptureSource`.
-- `fs-capture-take` - the short-lived screen binary (crate `fs-capture-take`, moved here from the tool repository `fs-tool-capture`). It is the only code that takes a picture; the always-on service links none of it (`scripts/ci-no-screen-code.sh`).
+- `fs-capture-take` - the short-lived screen binary (crate `fs-capture-take`, moved here from the retired tool repository). It is the only code that takes a picture; the always-on service links none of it (`scripts/ci-no-screen-code.sh`).
 
 ```
 fs-capture-take screens                  # list screens

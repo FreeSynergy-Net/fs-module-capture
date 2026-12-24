@@ -8,14 +8,14 @@ Mit Hilfe von Claude (KI) gebaut. Built with help from Claude (AI).
 English: [README.md](README.md).
 
 Das ist das module von FreeSynergy für Bildschirm-Inhalte. Der Code wurde unverändert aus dem
-repo `fs-capture` hierher verschoben; die Kommandozeile ist die zweite Programmdatei `fs-capture-take` dieses Repositorys (vorher das Werkzeug-Repository `fs-tool-capture`, jetzt stillgelegt).
+repo `fs-capture` hierher verschoben; die Kommandozeile ist die zweite Programmdatei `fs-capture-take` dieses Repositorys (vorher ein eigenes Werkzeug-Repository, jetzt stillgelegt).
 
 Zwei crates:
 
 - `fs-module-capture` - die Bibliothek. Die Bildquelle ist der Trait `CaptureSource`; der
   `xcap`-Adapter (Feature `xcap`, Standard) ist eine Implementierung, `FakeSource` liefert feste
   Bilder für Tests. Kein Typ des Backend-crates gehört zur API.
-- `fs-capture-take` - die kurzlebige Bildschirm-Programmdatei (Crate `fs-capture-take`, aus dem Werkzeug-Repository `fs-tool-capture` hierher verschoben). Nur sie macht Aufnahmen; der Dauerdienst bindet nichts davon ein (`scripts/ci-no-screen-code.sh`).
+- `fs-capture-take` - die kurzlebige Bildschirm-Programmdatei (Crate `fs-capture-take`, aus dem stillgelegten Werkzeug-Repository hierher verschoben). Nur sie macht Aufnahmen; der Dauerdienst bindet nichts davon ein (`scripts/ci-no-screen-code.sh`).
 
 ```
 fs-capture-take screens                  # Bildschirme auflisten
