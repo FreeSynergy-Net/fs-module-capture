@@ -32,6 +32,10 @@ jobs:
       # `name` is the HOST module name (RPM = fs-module-capture), not the repo name; `binaries` is exactly the one service.
       name: capture
       binaries: fs-capture-service
+      # `fs-capture-take` (the short-lived screen binary) is not packaged yet: it waits for the rule `extra_binaries` (C15, fs-lib-package-spec 0.1.0)
+      # and the release-tool change (C3). Until then it is listed here on purpose, so the plan probe stays green and the package stays without screen code.
+      # The card that removes this line is in CHECKLIST.md: "The tool repository `fs-tool-capture` is FROZEN ... Also when `extra_binaries` lands".
+      ignore-binaries: fs-capture-take
       cargo-package: fs-module-capture-service
       # One binary only (the service, built without `xcap`: it cannot read a screen). Linux only for now.
       macos: false
