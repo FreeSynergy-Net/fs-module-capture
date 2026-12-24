@@ -47,12 +47,14 @@ by any spreadsheet. File names never contain raw window titles (ASCII slug, max 
 no `..`, no reserved Windows names). The ZIP contains only the files named in the list, with
 relative names and fixed timestamps, so bundling the same session twice gives identical bytes.
 
-## Limits (read from the source of xcap 0.9.10; not re-read for 0.9.11)
+## Limits (read from the source of xcap 0.9.10 and re-read for 0.9.11)
 
 See the notes in the report of the project: minimized windows are refused with `E_WINDOW_MINIMIZED`;
 under Wayland only the screen can be captured (through the GNOME Shell or portal or wlroots
 route), and windows/screens are listed through X11 (XWayland); on Windows a window is captured
 by GDI `PrintWindow`.
+
+Re-read 24.12.2026 for xcap 0.9.11 (`diff -r` of the two sources): the Linux code and the Windows window capture (`impl_window.rs`) are byte-equal to 0.9.10, so these limits stand unchanged. What 0.9.11 changes is video recording with options and the macOS monitor code, none of which this module uses (a still picture of a window or a screen only); the one change in Windows `utils.rs` is an avoided copy of the pixel buffer.
 
 Linux build needs development packages (Debian/Ubuntu: see `.github/workflows/check.yml`). Fedora:
 `wayland-devel libxkbcommon-devel pipewire-devel libdrm-devel mesa-libgbm-devel libxcb-devel dbus-devel

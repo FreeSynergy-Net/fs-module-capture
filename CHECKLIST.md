@@ -35,7 +35,6 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. How a file preview becomes pixels on the host · not read yet; the first step for the lightbox must check it (decision needed)
 - [ ] 21.12. Index as AS2 collection · Index written as a collection of image items
 - [ ] 21.12. Library published to the registry and command line removed · Release 0.0.2 with the command-line code removed from the module repo
-- [ ] 21.12. Module manifest module.toml still says version 0.0.2, program-name, frontend and start OPEN, metainfo release 0.0.2 · owner: module side
 - [ ] 21.12. Mount run profiles after settings module serves them (capture profile step 4) · Capture permits stay closed until the settings module collects the run profile files from installed packages; say so in capture's changelog
 - [ ] 21.12. Move of the capture crate into the module repo (work package A-1) · the crate moved byte-equal (import commit 1cdc71d equals source tree), renamed, CI green on Linux and Windows; branch only, not landed (started)
 - [ ] 21.12. Mutant list for shot rules · Mutants on rules, consent, human-only flags and compensation; a surviving mutant blocks release
@@ -50,7 +49,6 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Program-to-module binding (data-package in module.toml) · the binding of programs and frontends is still open in the module file (decision needed)
 - [ ] 21.12. Raw field names and raw time in capture heads · Heads show the raw field names and an unformatted time because the module has no catalog types file yet
 - [ ] 21.12. Re-read the screen-code build call at each pin raise · The proof that the shipped service has no screen code depends on the release build call of the pinned release tool; that call must be re-read at every pin raise
-- [ ] 21.12. Read the README limits against xcap 0.9.11 · the README still gives limits from xcap 0.9.10; re-read before release
 - [ ] 21.12. Rebase onto 0.6.0 and maker with picture module
 - [ ] 21.12. Redaction registry with margin and fail-closed whole window · Blackens areas before writing; whole window dropped when no area can be placed
 - [ ] 21.12. Release notes sentence about fs-interfaces 0.5.4 · The notes must say "needs fs-interfaces 0.5.4 or newer" on tag day; the CHANGELOG was already corrected on aa6dfd5, the tag-day check is still open (started)
@@ -72,6 +70,5 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 
 ## Sweep 24.12.2026 (C5): what was deleted and how the rest stands
 - Deleted as OUTDATED (checked in the tree at 006059a2): the checklist file exists; tags up to v0.0.10 exist (so "v0.0.1 tag" is gone); `metainfo.xml` and release/check/windows workflows exist; the read-only service binary exists (`fs-capture-service`, two cards); `.config/nextest.toml` exists; the refusal is built with the public `Refusal::from_wire`; the wording card matches no text in the tree.
-- Fix at the NEXT real push (not alone, no wave interface): `module.toml` says version 0.0.2 (the package is 0.0.11); README says "xcap 0.9.10, not re-read for 0.9.11" while the pin is `=0.9.11` (re-read the limits of 0.9.11 first, a real read, not a word change).
 - Wait for a wave or an owner: everything about profiles, sealed runs, tokens and the walker (capture profile steps 1-4, A-4, A-5, CP-R) waits for the vault/settings/guard waves (C4, C3) and a decision; "picture export as ZIP", "storage index", "AS2 collection", "writes into storage with its claim" wait for the files seam and the storage module (C4 F5a, c7 F5b); "Host draws JPEG XL", "blob preview", "tile forms", "raw field names" wait for the display wave (C11/C14); "encryption at rest" waits for the vault milestones; the maker/standalone cards wait for the maker lane (C15); "release metadata", "crates.io check", "Windows link test" are mine and wait for the Windows package.
 
