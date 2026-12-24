@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Added (AI-assisted by Claude Sonnet 5.5; rows 6933/6934 of A3 and A4): the Windows row `a_junction_under_a_listed_name_is_refused_on_windows` (an NTFS junction made with `mklink /J`, which needs no special right; the Windows CI job is the proof, a local Linux run does not compile it). README, Limits: a hard link under a listed name to a file outside the folder is a plain file and passes; the folder is trusted to the same operating system user, a volume and file-index rule is a card.
 ## 0.0.11
 
 - Changed: the help text of `capture.list` is the text key `capture.help.list` (texts/en.mf2, de.mf2), no inline text any more (the 0.9 catalog reader refuses it: `catalog-old-inline-help`); `catalog/commands.json` is made by `fs-blueprint commands` again (`--check` green).
