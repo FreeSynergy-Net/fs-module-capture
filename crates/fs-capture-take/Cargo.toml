@@ -1,0 +1,21 @@
+[package]
+name = "fs-capture-take"
+description = "The short-lived screen binary of the capture module: takes pictures into the module folder, then exits. The always-on service never links this code. Built with help from Claude (AI)."
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+edition = "2021"
+rust-version = "1.95"
+publish = false
+authors = ["FreeSynergy <support@freesynergy.net>"]
+
+[[bin]]
+# Moved byte-equal from the tool repo first; the rename to `fs-capture-take` is the next commit.
+name = "fs-tool-capture"
+path = "src/main.rs"
+
+[dependencies]
+fs-module-capture = { path = "../fs-module-capture", version = "0.0.11", features = ["xcap"] }
+
+[dev-dependencies]
+tempfile = "3"
