@@ -2,7 +2,6 @@
 
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
-- [ ] 21.12. Add a checklist file · No CHECKLIST.md on origin; open work not visible
 - [ ] 21.12. Budget step value missing · The steps budget has no value in any profile, so every command is refused until it is set together with the first command
 - [ ] 21.12. Capture CA-1 review cards N1 to N4 · N1 a row may be taken by a different way than the one that listed it (CA-2); N2 file the mutant list; N3 the minimised check uses old window info; N4 a window covering the whole screen is taken without the full-screen question (already in main)
 - [ ] 21.12. Capture catalog entry · catalog-capture waited for the 0.5.4 interfaces; capture.list is left out of the catalog on purpose (started)
@@ -13,19 +12,16 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Capture folder differs between the command and the service · The fs-capture command writes to a folder in the current directory by default, while the service reads the per-user data folder; only the folder option makes them meet
 - [ ] 21.12. Capture folder is created on every read · The service creates the folder on each read, so the claim that it writes nothing is wrong; a read-only open is needed
 - [ ] 21.12. Capture maker: standalone build needs build(start) and pub fn maker() behind cargo feature maker in capture, messages and maps modules (package MK-x) (started)
-- [ ] 21.12. Capture module has no host-facing service · the module lacks a service binary that the host can talk to (FormSource over the capture list), so the program shows no data with real data
 - [ ] 21.12. Capture module release metadata cards · release workflow comment says Linux only for now, and the module description names a CLI flag that must be fixed
 - [ ] 21.12. Capture module serves a list form and releases 0.6.0 · add the list form mapping to the module's forms file; ship the capture module 0.6.0 with it
 - [x] 21.12. (done 21.12.2026, v0.0.8: `commands.toml` is the source, `catalog/commands.json` is generated and carries `contract_version`; the starter no longer refuses the module) Capture module: contract version in the catalog on main first · Put contract_version into the catalog on main before the new starter ships (commit 30e18fce has it, but on the 0.6.0 line)
 - [ ] 21.12. Capture pilot documentation · repos and decisions for the screenshot module, a how-to page "take a screenshot" in English with German as text data
 - [ ] 21.12. Capture profiles stored like the existing settings and test profiles · the capture profiles must use the same store as the settings profiles (TOML files in the settings crate) unless the shape does not fit; no third mechanism (decision needed)
 - [ ] 21.12. Capture program has no window with real data · The capture program is only a description; the sample data shows the description; no window with real data exists yet
-- [ ] 21.12. Capture program read-only service · A read-only capture service in the capture module lists and opens the screenshots of the capture folder; the capture program package ships the service and its installers
 - [ ] 21.12. Capture service has no capture command yet · The read-only service has no take-picture command; the menu entries for take-picture, zip and delete have no command behind them. User goal 21.12.2026: pictures of other programs. Card: `capture.shot` joins the host command set as a WORKFLOW (CLAUDE.md 7a.15: ask window or screen, ask consent, run, show the result), started by a PERSON only (human_only; never by an AI process, never by a run; the picture is never sent). Window choice = the list of `capture.windows` (a second read command); whole screen only with the explicit consent step. Until it exists the person uses the command-line tool `fs-tool-capture` (released v0.0.4, not in the catalog).
 - [ ] 21.12. Capture service records shots with compensation · Take, then store picture, then record shot; on failure the picture is removed
 - [ ] 21.12. Capture stores recordings through storage, index file dropped · Capture saves recordings through the storage module; the index.tsv file goes away; this changes plan item 5c; to be done after SQ 1 to 4
 - [ ] 21.12. Capture tokens become command keys (capture profile step 1) · Six capture tokens (read, menu open and close, dialog dismiss, navigate, region permit) become command keys and tokens are issued only inside handlers after the gate; the list command is in no profile
-- [ ] 21.12. capture v0.0.1 tag and release · Main is not tagged there (the lock at 0.5.4 is missing); branch capture-0.0.1-prep needs the verdict and green CI, then tag v0.0.1 and the release run (waits for the signature)
 - [ ] 21.12. Capture walker A-4 · the walker must have M3 (the tool starts the walker, the mark comes by fd), PR_SET_DUMPABLE=0, navigation only with a checked sealed capability; Escape stays locked; A-5 after it
 - [ ] 21.12. Capture wasm and screen capture behind its object · screen capture library cannot be built for the browser target; must sit behind a capture object
 - [ ] 21.12. Capture writes a picture or video into storage with its claim · a capture becomes a picture with a capture claim, no new capture paths
@@ -33,7 +29,6 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. CLI consent change after review is not reviewed · Consent is now asked before the backend is built (head 08c99c93); this consent code changed after the review and has no review yet (started)
 - [ ] 21.12. Crate names on crates.io and the "vorhanden" check not run · these checks were skipped in the move
 - [ ] 21.12. Cut and contract disagree on profile content · The cut puts deny list, window sizes and language into the profile, but the run subject accepts only command, budget and where entries; the place for the rest is undecided (decision needed)
-- [ ] 21.12. Documentation says "installed declaration", but it is the built-in declaration · Fix the wording.
 - [ ] 21.12. Encryption at rest of pictures · Encrypt pictures at rest, after the vault milestones M1 to M6
 - [ ] 21.12. Generated commands.json must go into the crate itself (include_str pulls it out); cargo package for the capture service must succeed; the commands.toml file stays the only source · Needed before the first tag of the capture module.
 - [ ] 21.12. Host draws JPEG XL directly · The host draws JPEG XL directly; then PNG delivery is only an export
@@ -45,8 +40,6 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Move of the capture crate into the module repo (work package A-1) · the crate moved byte-equal (import commit 1cdc71d equals source tree), renamed, CI green on Linux and Windows; branch only, not landed (started)
 - [ ] 21.12. Mutant list for shot rules · Mutants on rules, consent, human-only flags and compensation; a surviving mutant blocks release
 - [ ] 21.12. New captures do not appear in an open window · The change subscription stays silent, so a new capture shows only at the next read or reopen
-- [ ] 21.12. No metadata file, release workflow or tag · the module has no metainfo, no release workflow and no tag
-- [ ] 21.12. No nextest profiles in the module · The repo has no nextest configuration, so the quick, security, picture, platform and time profiles do not exist for this security module
 - [ ] 21.12. Owner of captures is a local placeholder · Captures are owned by the local-owner placeholder, not by a real person; the module person should own them once captures are shared or synced (decision needed)
 - [ ] 21.12. Package that installs the fs-capture command · The module package does not install the fs-capture command, and no package is named for it yet (decision needed)
 - [ ] 21.12. Picture acceptance over all picture lists and our own programs (work package A-5) · the picture list is data; run all lists in the plan folders and our own programs with the same walk and the same numbers
@@ -60,7 +53,6 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Read the README limits against xcap 0.9.11 · the README still gives limits from xcap 0.9.10; re-read before release
 - [ ] 21.12. Rebase onto 0.6.0 and maker with picture module
 - [ ] 21.12. Redaction registry with margin and fail-closed whole window · Blackens areas before writing; whole window dropped when no area can be placed
-- [ ] 21.12. Refusal built by hand · The service fills the refusal type by hand; switch to the public constructor when the interfaces pin is raised
 - [ ] 21.12. Release notes sentence about fs-interfaces 0.5.4 · The notes must say "needs fs-interfaces 0.5.4 or newer" on tag day; the CHANGELOG was already corrected on aa6dfd5, the tag-day check is still open (started)
 - [ ] 21.12. Screen capture absent on iOS · the capture crate supports Linux, macOS and Windows only; a capture object for iOS later, if ever
 - [ ] 21.12. Sealed-deep profile and personal submenu list · Profile extends sealed with deeper navigation and scroll; personal submenus as a data list
@@ -77,3 +69,9 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] K1 (Advisor4, 24.12.2026): `serve.rs` turns the checked `PrivateDataDir` back into a `PathBuf` for `CaptureService::new`; keep the checked value in the service once the rpc split lands.
 - [ ] The hand-added `catalog_version` line in `catalog/commands.json` stays until the typed catalog writer (tool, C8, waits for fs-kernel-module 0.10.0) makes the file; then regenerate with `fs-blueprint commands`.
 - [ ] Not proven yet (24.12.2026 container proof): the starter was installed with `--nodeps`, the rpms were unsigned, and no person was set up, so no real picture was read through a person connection.
+
+## Sweep 24.12.2026 (C5): what was deleted and how the rest stands
+- Deleted as OUTDATED (checked in the tree at 006059a2): the checklist file exists; tags up to v0.0.10 exist (so "v0.0.1 tag" is gone); `metainfo.xml` and release/check/windows workflows exist; the read-only service binary exists (`fs-capture-service`, two cards); `.config/nextest.toml` exists; the refusal is built with the public `Refusal::from_wire`; the wording card matches no text in the tree.
+- Fix at the NEXT real push (not alone, no wave interface): `module.toml` says version 0.0.2 (the package is 0.0.11); README says "xcap 0.9.10, not re-read for 0.9.11" while the pin is `=0.9.11` (re-read the limits of 0.9.11 first, a real read, not a word change).
+- Wait for a wave or an owner: everything about profiles, sealed runs, tokens and the walker (capture profile steps 1-4, A-4, A-5, CP-R) waits for the vault/settings/guard waves (C4, C3) and a decision; "picture export as ZIP", "storage index", "AS2 collection", "writes into storage with its claim" wait for the files seam and the storage module (C4 F5a, c7 F5b); "Host draws JPEG XL", "blob preview", "tile forms", "raw field names" wait for the display wave (C11/C14); "encryption at rest" waits for the vault milestones; the maker/standalone cards wait for the maker lane (C15); "release metadata", "crates.io check", "Windows link test" are mine and wait for the Windows package.
+
