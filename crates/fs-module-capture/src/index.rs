@@ -21,23 +21,39 @@ pub const INDEX_MAX_BYTES: u64 = 16 * 1024 * 1024;
 ///
 /// # Errors
 ///
-/// `Io` when the file cannot be read; `BadIndex` when it is too large or not text.
+/// `Io` when the file cannot be read (a real I/O error stays `Io`); `BadIndex` when it is a link, a pipe, too large or not text.
 pub(crate) fn read_index_text(dir: &std::path::Path) -> Result<Option<String>> {
     use std::io::Read as _;
-    let file = match std::fs::File::open(dir.join(INDEX_FILE)) {
+    // A link or a pipe under the name `index.tsv` is no list: the open does not follow a link and does not block on a pipe,
+    // and the OPEN file must be a plain file (the same rule as for the pictures).
+    let file = match crate::no_follow::open_no_follow(&dir.join(INDEX_FILE)) {
         Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) if is_link_refusal(&e) => {
+            return Err(CaptureError::new(
+                ErrorCode::BadIndex,
+                format!("{INDEX_FILE} is a link, not a plain file"),
+            ))
+        }
         Err(e) => return Err(e.into()),
     };
+    if !file.metadata()?.is_file() {
+        return Err(CaptureError::new(
+            ErrorCode::BadIndex,
+            format!("{INDEX_FILE} is not a plain file"),
+        ));
+    }
     let mut text = String::new();
-    file.take(INDEX_MAX_BYTES + 1)
-        .read_to_string(&mut text)
-        .map_err(|e| {
-            CaptureError::new(
+    match file.take(INDEX_MAX_BYTES + 1).read_to_string(&mut text) {
+        Ok(_) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+            return Err(CaptureError::new(
                 ErrorCode::BadIndex,
-                format!("{INDEX_FILE} cannot be read as text: {e}"),
-            )
-        })?;
+                format!("{INDEX_FILE} is not text: {e}"),
+            ))
+        }
+        Err(e) => return Err(e.into()),
+    }
     if text.len() as u64 > INDEX_MAX_BYTES {
         return Err(CaptureError::new(
             ErrorCode::BadIndex,
@@ -45,6 +61,19 @@ pub(crate) fn read_index_text(dir: &std::path::Path) -> Result<Option<String>> {
         ));
     }
     Ok(Some(text))
+}
+
+/// Unix: `O_NOFOLLOW` on a link answers `ELOOP`; Windows opens the link itself and the plain-file check refuses it.
+fn is_link_refusal(e: &std::io::Error) -> bool {
+    #[cfg(unix)]
+    {
+        e.raw_os_error() == Some(rustix::io::Errno::LOOP.raw_os_error())
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = e;
+        false
+    }
 }
 
 /// Header before the screen path existed: still read, never written.
