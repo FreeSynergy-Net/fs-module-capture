@@ -56,7 +56,7 @@ pub use facts::{AppName, PixelSize, ScreenName, ShotFacts, WindowTitle};
 pub use fake::FakeSource;
 pub use folder::{default_folder, folder_from};
 pub use image::Image;
-pub use index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
+pub use index::{format_index, parse_index, Entry, Kind, INDEX_FILE, INDEX_MAX_BYTES};
 pub use listed::ListedWay;
 pub use naming::{capture_file_name, compact_stamp, slug, MAX_SLUG_LEN};
 pub use png_io::encode_png;

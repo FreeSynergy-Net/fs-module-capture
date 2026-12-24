@@ -13,6 +13,40 @@ use fs_kernel_types::Utc;
 /// File name of the list inside the session folder.
 pub const INDEX_FILE: &str = "index.tsv";
 
+/// The most bytes of `index.tsv` that are read (a list of tens of thousands of captures is far below it). A larger file is
+/// refused as `BadIndex`, so a damaged or hostile list cannot fill the memory of the always-on service.
+pub const INDEX_MAX_BYTES: u64 = 16 * 1024 * 1024;
+
+/// Reads the list file of `dir`: `None` when there is none, `BadIndex` when it is larger than `INDEX_MAX_BYTES`.
+///
+/// # Errors
+///
+/// `Io` when the file cannot be read; `BadIndex` when it is too large or not text.
+pub(crate) fn read_index_text(dir: &std::path::Path) -> Result<Option<String>> {
+    use std::io::Read as _;
+    let file = match std::fs::File::open(dir.join(INDEX_FILE)) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(e.into()),
+    };
+    let mut text = String::new();
+    file.take(INDEX_MAX_BYTES + 1)
+        .read_to_string(&mut text)
+        .map_err(|e| {
+            CaptureError::new(
+                ErrorCode::BadIndex,
+                format!("{INDEX_FILE} cannot be read as text: {e}"),
+            )
+        })?;
+    if text.len() as u64 > INDEX_MAX_BYTES {
+        return Err(CaptureError::new(
+            ErrorCode::BadIndex,
+            format!("{INDEX_FILE} is larger than {INDEX_MAX_BYTES} bytes"),
+        ));
+    }
+    Ok(Some(text))
+}
+
 /// Header before the screen path existed: still read, never written.
 const HEADER_V1: &str = "nr\ttime_utc\tkind\ttitle\tapp\twidth\theight\tfile";
 const HEADER: &str = "nr\ttime_utc\tkind\ttitle\tapp\twidth\theight\tfile\tpath";

@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use crate::consent::FullScreenConsent;
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
-use crate::index::{format_index, parse_index, Entry, Kind, INDEX_FILE};
+use crate::index::{format_index, parse_index, read_index_text, Entry, Kind, INDEX_FILE};
 use crate::naming::{capture_file_name, compact_stamp, is_session_file_name};
 use crate::no_follow::open_no_follow;
 use crate::png_io::encode_png;
@@ -47,10 +47,9 @@ impl Session {
     /// `Io` when the list cannot be read; `BadIndex` when the list is damaged.
     pub fn open_read(dir: impl Into<PathBuf>) -> Result<Self> {
         let dir = dir.into();
-        let entries = match fs::read_to_string(dir.join(INDEX_FILE)) {
-            Ok(text) => parse_index(&text)?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-            Err(e) => return Err(e.into()),
+        let entries = match read_index_text(&dir)? {
+            Some(text) => parse_index(&text)?,
+            None => Vec::new(),
         };
         Ok(Session {
             dir,
@@ -68,11 +67,9 @@ impl Session {
         let dir = dir.into();
         crate::private::create_private_dir_all(&dir)
             .map_err(|e| CaptureError::new(ErrorCode::Io, format!("{}: {e}", dir.display())))?;
-        let index_path = dir.join(INDEX_FILE);
-        let entries = match fs::read_to_string(&index_path) {
-            Ok(text) => parse_index(&text)?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-            Err(e) => return Err(e.into()),
+        let entries = match read_index_text(&dir)? {
+            Some(text) => parse_index(&text)?,
+            None => Vec::new(),
         };
         Ok(Session {
             dir,
