@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Added (AI-assisted by Claude Sonnet 5.5): the text `capture.empty` (en and de) for an empty tile list: the capture folder and the command that takes the first picture, with the Wayland variant (`--primary --full-screen`). Nothing shows it yet: the window host must read `<module>.empty` (card in CHECKLIST.md). CHECKLIST: the portal way for Wayland got its full card (second ShotWay behind `CaptureSource`, interactive consent each time); the folder card is ticked (the tool uses the service's folder since fs-tool-capture 0.0.5).
 - Added (AI-assisted by Claude Sonnet 5.5; rows 6933/6934 of A3 and A4): the Windows row `a_junction_under_a_listed_name_is_refused_on_windows` (an NTFS junction made with `mklink /J`, which needs no special right; the Windows CI job is the proof, a local Linux run does not compile it). README, Limits: a hard link under a listed name to a file outside the folder is a plain file and passes; the folder is trusted to the same operating system user, a volume and file-index rule is a card.
 ## 0.0.11
 
