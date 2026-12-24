@@ -2,4 +2,4 @@
 capture.cmd.list = Aufnahmen auflisten
 capture.session.dropped = verworfen: Schwärzung nicht platzierbar
 capture.help.list = Listet die Aufnahmen des Aufnahme-Ordners.
-capture.empty = Noch keine Aufnahmen. Sie liegen im Aufnahme-Ordner dieser Person. Die erste Aufnahme: fs-tool-capture shot --title "Teil eines Fenstertitels". Unter Wayland ist nur der ganze Bildschirm möglich: fs-tool-capture shot --primary --full-screen
+capture.empty = Noch keine Aufnahmen. Sie liegen im Aufnahme-Ordner dieser Person. Die erste Aufnahme: fs-capture-take shot --title "Teil eines Fenstertitels". Unter Wayland ist nur der ganze Bildschirm möglich: fs-capture-take shot --primary --full-screen

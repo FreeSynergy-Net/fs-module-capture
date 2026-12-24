@@ -2,4 +2,4 @@
 capture.cmd.list = List screenshots
 capture.session.dropped = dropped: redaction not placeable
 capture.help.list = Lists the screenshots of the capture folder.
-capture.empty = No pictures yet. They are kept in the capture folder of this person. Take the first one with: fs-tool-capture shot --title "part of a window title". On Wayland only the whole screen can be taken: fs-tool-capture shot --primary --full-screen
+capture.empty = No pictures yet. They are kept in the capture folder of this person. Take the first one with: fs-capture-take shot --title "part of a window title". On Wayland only the whole screen can be taken: fs-capture-take shot --primary --full-screen

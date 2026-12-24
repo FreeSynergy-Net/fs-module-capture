@@ -1,5 +1,5 @@
 # Source of catalog/commands.json (`fs-blueprint commands`, never edit the JSON by hand). The module serves the read slice only: `capture.list`
-# (the screenshots of the capture folder, answered over the form source); the pictures are taken by the command-line tool (repo fs-tool-capture).
+# (the screenshots of the capture folder, answered over the form source); the pictures are taken by the command-line tool (binary fs-capture-take of this package).
 module = "capture"
 contract = "capture"
 contract_version = "0.0.1"
