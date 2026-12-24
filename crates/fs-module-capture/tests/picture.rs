@@ -59,3 +59,25 @@ fn a_link_or_a_pipe_under_a_listed_name_is_refused() {
     assert!(made.success());
     assert!(refused(&session, &file));
 }
+
+/// Windows: a link under a listed name is refused too. The open uses `FILE_FLAG_OPEN_REPARSE_POINT`, so the open file is the link
+/// itself and says it is no plain file. A symbolic link needs the right to make one (an administrator or developer mode, as on the
+/// CI runner); a machine without it FAILS this test loudly, it never skips: a skipped row would leave the reparse path unproven.
+#[cfg(windows)]
+#[test]
+fn a_link_under_a_listed_name_is_refused_on_windows() {
+    let dir = tempfile::tempdir().unwrap();
+    let captures = dir.path().join("captures");
+    let (session, file) = one_capture(&captures);
+    let path = captures.join(&file);
+    // the target is a good picture inside the same folder: only the link is wrong
+    fs::rename(&path, captures.join("kept.png")).unwrap();
+    std::os::windows::fs::symlink_file(captures.join("kept.png"), &path)
+        .expect("a symbolic link needs the right to make one (administrator or developer mode)");
+    assert!(refused(&session, &file), "a symbolic link was handed out");
+    // a directory link (junction-like) under the same name is no plain file either
+    fs::remove_file(&path).unwrap();
+    std::os::windows::fs::symlink_dir(&captures, &path)
+        .expect("a directory link needs the same right");
+    assert!(refused(&session, &file), "a directory link was handed out");
+}
