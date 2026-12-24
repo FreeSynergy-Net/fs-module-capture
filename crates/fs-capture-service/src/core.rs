@@ -76,7 +76,7 @@ impl CaptureCore {
     }
 
     fn session(&self) -> Result<Session, Refusal> {
-        Session::open(&self.folder).map_err(|e| refusal_of(&e))
+        Session::open_read(&self.folder).map_err(|e| refusal_of(&e))
     }
 }
 

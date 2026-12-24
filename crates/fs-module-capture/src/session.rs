@@ -38,6 +38,27 @@ impl Session {
         Session::open_with_clock(dir, Box::new(SystemClock))
     }
 
+    /// Opens the folder for READING only: nothing is created. A folder that does not exist is an empty list. Use it where a
+    /// read must not leave anything behind (the always-on service). Adding a capture to a session opened this way fails with
+    /// `Io` when the folder is missing; take pictures through `open`.
+    ///
+    /// # Errors
+    ///
+    /// `Io` when the list cannot be read; `BadIndex` when the list is damaged.
+    pub fn open_read(dir: impl Into<PathBuf>) -> Result<Self> {
+        let dir = dir.into();
+        let entries = match fs::read_to_string(dir.join(INDEX_FILE)) {
+            Ok(text) => parse_index(&text)?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+            Err(e) => return Err(e.into()),
+        };
+        Ok(Session {
+            dir,
+            entries,
+            clock: Box::new(SystemClock),
+        })
+    }
+
     /// Like `open`, with your own clock (tests).
     ///
     /// # Errors

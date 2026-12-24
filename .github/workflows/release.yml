@@ -37,7 +37,7 @@ jobs:
       # The card that removes this line is in CHECKLIST.md: "The tool repository `fs-tool-capture` is FROZEN ... Also when `extra_binaries` lands".
       ignore-binaries: fs-capture-take
       cargo-package: fs-module-capture-service
-      # One binary only (the service, built without `xcap`: it cannot read a screen). Linux only for now.
+      # One binary only (the service, built without `xcap`: it cannot read a screen). Linux (RPM) and Windows x86_64 (MSI); no macOS.
       macos: false
       windows-targets: "x86_64"
     secrets:
