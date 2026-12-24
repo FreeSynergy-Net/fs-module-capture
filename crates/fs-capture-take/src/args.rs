@@ -55,18 +55,18 @@ pub struct Invocation {
 
 /// Help text.
 pub const HELP: &str = "\
-fs-tool-capture - screenshots of screens and windows, collected in a folder, bundled as ZIP
+fs-capture-take - screenshots of screens and windows, collected in a folder, bundled as ZIP
 
 USAGE:
-  fs-tool-capture screens                      list screens
-  fs-tool-capture windows                      list windows
-  fs-tool-capture shot --primary --full-screen capture the whole primary screen (needs --full-screen)
-  fs-tool-capture shot --screen <id> --full-screen   capture one whole screen (needs --full-screen)
-  fs-tool-capture shot --window <id>           capture one window
-  fs-tool-capture shot --title <text>          capture the one window whose title contains <text>
-  fs-tool-capture list                         list the captures in the folder
-  fs-tool-capture delete <nr>                  delete one capture
-  fs-tool-capture zip <file.zip>               bundle all captures (an existing file is never overwritten)
+  fs-capture-take screens                      list screens
+  fs-capture-take windows                      list windows
+  fs-capture-take shot --primary --full-screen capture the whole primary screen (needs --full-screen)
+  fs-capture-take shot --screen <id> --full-screen   capture one whole screen (needs --full-screen)
+  fs-capture-take shot --window <id>           capture one window
+  fs-capture-take shot --title <text>          capture the one window whose title contains <text>
+  fs-capture-take list                         list the captures in the folder
+  fs-capture-take delete <nr>                  delete one capture
+  fs-capture-take zip <file.zip>               bundle all captures (an existing file is never overwritten)
 
 OPTIONS:
   --dir <folder>   session folder (default: the capture folder of the person, the one the capture program shows;

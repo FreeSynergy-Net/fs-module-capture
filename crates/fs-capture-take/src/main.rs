@@ -1,4 +1,4 @@
-//! `fs-tool-capture` command line. Built with help from Claude (AI).
+//! `fs-capture-take` command line. Built with help from Claude (AI).
 
 mod args;
 mod private;

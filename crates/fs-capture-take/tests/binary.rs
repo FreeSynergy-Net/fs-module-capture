@@ -4,7 +4,7 @@
 use std::process::Command;
 
 fn run(args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_fs-tool-capture"))
+    Command::new(env!("CARGO_BIN_EXE_fs-capture-take"))
         .args(args)
         .output()
         .unwrap()
@@ -41,6 +41,6 @@ fn version_prints_name_and_version_and_exits_0() {
     let out = String::from_utf8_lossy(&o.stdout);
     assert_eq!(
         out.trim(),
-        concat!("fs-tool-capture ", env!("CARGO_PKG_VERSION"))
+        concat!("fs-capture-take ", env!("CARGO_PKG_VERSION"))
     );
 }

@@ -10,8 +10,7 @@ publish = false
 authors = ["FreeSynergy <support@freesynergy.net>"]
 
 [[bin]]
-# Moved byte-equal from the tool repo first; the rename to `fs-capture-take` is the next commit.
-name = "fs-tool-capture"
+name = "fs-capture-take"
 path = "src/main.rs"
 
 [features]
