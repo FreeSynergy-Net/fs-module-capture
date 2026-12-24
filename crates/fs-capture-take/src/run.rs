@@ -92,7 +92,7 @@ pub fn run(
                     out,
                     "{}\t{}\t{}\t{}\t{}\t{}x{}\t{}",
                     e.nr,
-                    e.time.to_rfc3339(),
+                    e.time.to_rfc3339().unwrap_or_else(|| "-".to_owned()),
                     e.kind.as_str(),
                     e.title,
                     e.app_name,
