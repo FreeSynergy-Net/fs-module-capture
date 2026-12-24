@@ -1,3 +1,4 @@
 # Words of the capture module (Unicode MessageFormat 2): the words of catalog/commands.json.
 capture.cmd.list = Aufnahmen auflisten
 capture.session.dropped = verworfen: Schwärzung nicht platzierbar
+capture.help.list = Listet die Aufnahmen des Aufnahme-Ordners.

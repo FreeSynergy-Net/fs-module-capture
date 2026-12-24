@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+## 0.0.11
+
+- Changed: the help text of `capture.list` is the text key `capture.help.list` (texts/en.mf2, de.mf2), no inline text any more (the 0.9 catalog reader refuses it: `catalog-old-inline-help`); `catalog/commands.json` is made by `fs-blueprint commands` again (`--check` green).
 - Changed (breaking, pre-V1 working version, only lightly tested, may change; AI-assisted by Claude Sonnet 5.5): PORT of the capture service to the 0.17 family: fs-rpc 0.17.0, fs-kernel-interfaces 0.9, fs-kernel-module 0.9, plus fs-kernel-way 0.15.1 (the measured `Caller`) and fs-kernel-service-shell 0.16.0 (`edge_way()`). The server options take the way and the provider name (`ServerOptions::parse(edge_way(), &ProviderName, ..)`), the data folder is a `PrivateDataDir` (0700, checked), the catalog is read with `ModuleCatalog::parse(..).declared_commands(..)` and `catalog/commands.json` carries `catalog_version` 1.0.0. Tests take a caller from the `fake` feature of the way crate (dev-dependency only) and a `Reach` for the socket. Behaviour of the rights is unchanged.
 - Added (additive; AI-assisted by Claude Sonnet 5.5): the portal way for Wayland: `PortalWay` over the seam `PortalAsk` (offered only in a Wayland session, always interactive: `PortalRequest::interactive()` is the only constructor; one row "ask the system" in the window list, no whole-screen row, no permit needed because the system's dialog is the person's act) and, in the feature `portal` on unix, `AshpdPortal` (the XDG desktop portal over local D-Bus, ashpd 0.14.3 with the same async-io runtime as xcap; the picture file is the system's, read once, never deleted). Card CAP-2.
 - Changed (breaking, pre-V1 working version, only lightly tested, may change): the declared minimum Rust is 1.95 (`rust-version`), the value the 0.8.6 kernel crates require (it said 1.89 before).

@@ -7,10 +7,7 @@
       "call": "FormSource.invoke",
       "capability": "capture.list",
       "help": {
-        "text": {
-          "de": "Listet die Aufnahmen des Aufnahme-Ordners.",
-          "en": "Lists the screenshots of the capture folder."
-        },
+        "text": "capture.help.list",
         "topic": "capture-list"
       },
       "label": "capture.cmd.list",
@@ -23,5 +20,5 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "module": "capture",
   "scope": "own-contract",
-  "version": "0.0.10"
+  "version": "0.0.11"
 }

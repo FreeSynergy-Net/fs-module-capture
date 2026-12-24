@@ -13,4 +13,4 @@ activity = "View"
 call = "FormSource.invoke"
 label = "capture.cmd.list"
 access = "read"
-help = { topic = "capture-list", text = { en = "Lists the screenshots of the capture folder.", de = "Listet die Aufnahmen des Aufnahme-Ordners." } }
+help = { topic = "capture-list", text = "capture.help.list" }
