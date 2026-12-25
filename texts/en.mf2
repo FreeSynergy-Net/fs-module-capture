@@ -3,3 +3,5 @@ capture.cmd.list = List screenshots
 capture.session.dropped = dropped: redaction not placeable
 capture.help.list = Lists the screenshots of the capture folder.
 capture.empty = No pictures yet. They are kept in the capture folder of this person. Take the first one with: fs-capture-take shot --title "part of a window title". On Wayland only the whole screen can be taken: fs-capture-take shot --primary --full-screen
+capture.taken.where = The picture is kept in the capture folder: {$folder}
+capture.portal.system-copy = The system also keeps its own copy of this picture where its screenshot service put it: {$path}. This module never moves or deletes that file.
