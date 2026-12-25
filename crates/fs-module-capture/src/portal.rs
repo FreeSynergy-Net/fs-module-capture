@@ -4,7 +4,7 @@
 //! over it. Deviation from the listed ways: a program cannot list windows on Wayland, so the window list is a Null Object with ONE row "ask the system".
 
 use crate::choice::{ChoiceKey, ShotChoice};
-use crate::consent::FullScreenConsent;
+use crate::consent::{ConsentKind, FullScreenConsent};
 use crate::env::ShotEnv;
 use crate::error::Result;
 use crate::facts::{ShotFacts, WindowTitle};
@@ -62,7 +62,7 @@ impl ShotChoice for AskSystem {
         }
     }
 
-    fn take(&self, way: &dyn ShotWay, _consent: FullScreenConsent) -> Result<Image> {
+    fn take_image(&self, way: &dyn ShotWay, _consent: FullScreenConsent) -> Result<Image> {
         way.take_window(ASK_ROW)
     }
 }
@@ -89,6 +89,11 @@ impl<A: PortalAsk> PortalWay<A> {
 impl<A: PortalAsk> ShotWay for PortalWay<A> {
     fn name(&self) -> WayName {
         WayName::new("portal")
+    }
+
+    /// The system's own dialog asks the person each time.
+    fn consent_kind(&self) -> ConsentKind {
+        ConsentKind::OsDialog
     }
 
     fn offered(&self, env: &ShotEnv) -> bool {

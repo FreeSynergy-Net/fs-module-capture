@@ -5,7 +5,7 @@
 use std::fmt;
 
 use crate::choice::{ScreenChoice, ShotChoice, WindowChoice};
-use crate::consent::ScreenPermit;
+use crate::consent::{ConsentKind, ScreenPermit};
 use crate::env::ShotEnv;
 use crate::error::Result;
 use crate::image::Image;
@@ -56,6 +56,10 @@ impl ListedWay<crate::XcapSource> {
 impl<S: CaptureSource + Send + Sync> ShotWay for ListedWay<S> {
     fn name(&self) -> WayName {
         self.name
+    }
+
+    fn consent_kind(&self) -> ConsentKind {
+        self.source.consent_kind()
     }
 
     fn offered(&self, env: &ShotEnv) -> bool {

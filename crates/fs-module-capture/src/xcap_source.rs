@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter – the `xcap` crate behind the `CaptureSource` port.
 
-use crate::consent::ScreenPermit;
+use crate::consent::{ConsentKind, ScreenPermit};
 use crate::error::{window_list_error, CaptureError, ErrorCode, Result};
 use crate::image::Image;
 use crate::source::{CaptureSource, ScreenId, ScreenInfo, WindowId, WindowInfo};
@@ -45,6 +45,11 @@ fn find_window(id: WindowId) -> Result<xcap::Window> {
 }
 
 impl CaptureSource for XcapSource {
+    /// The pixels are read straight from the screen; no dialog of the operating system stands in front.
+    fn consent_kind(&self) -> ConsentKind {
+        ConsentKind::None
+    }
+
     fn screens(&self) -> Result<Vec<ScreenInfo>> {
         let mut out = Vec::new();
         for m in xcap::Monitor::all().map_err(backend)? {

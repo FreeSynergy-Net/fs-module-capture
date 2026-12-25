@@ -3,7 +3,7 @@
 //! Pattern: Command – a choice carries what to do and is told to do it. Each choice holds its own
 //! rule (a window must be visible, a screen needs consent), so no caller asks what kind it is.
 
-use crate::consent::FullScreenConsent;
+use crate::consent::{FullScreenConsent, TakeRules, Taken};
 use crate::error::Result;
 use crate::facts::{AppName, PixelSize, ScreenName, ShotFacts, WindowTitle};
 use crate::image::Image;
@@ -54,7 +54,26 @@ pub trait ShotChoice {
     /// # Errors
     ///
     /// The rule of the choice (minimized window, missing consent) or the error of the way.
-    fn take(&self, way: &dyn ShotWay, consent: FullScreenConsent) -> Result<Image>;
+    fn take_image(&self, way: &dyn ShotWay, consent: FullScreenConsent) -> Result<Image>;
+
+    /// Takes the picture. The rules are asked BEFORE a pixel is read; the result carries the consent kind of the way.
+    ///
+    /// # Errors
+    ///
+    /// `E_NO_OS_CONSENT` by the rules, else the error of `take_image`.
+    fn take(
+        &self,
+        way: &dyn ShotWay,
+        consent: FullScreenConsent,
+        rules: TakeRules,
+    ) -> Result<Taken> {
+        let consent_kind = way.consent_kind();
+        rules.check(consent_kind)?;
+        Ok(Taken {
+            image: self.take_image(way, consent)?,
+            consent_kind,
+        })
+    }
 }
 
 /// One window.
@@ -86,7 +105,7 @@ impl ShotChoice for WindowChoice {
         }
     }
 
-    fn take(&self, way: &dyn ShotWay, _consent: FullScreenConsent) -> Result<Image> {
+    fn take_image(&self, way: &dyn ShotWay, _consent: FullScreenConsent) -> Result<Image> {
         self.0.require_visible()?;
         way.take_window(self.0.id)
     }
@@ -120,7 +139,7 @@ impl ShotChoice for ScreenChoice {
         }
     }
 
-    fn take(&self, way: &dyn ShotWay, consent: FullScreenConsent) -> Result<Image> {
+    fn take_image(&self, way: &dyn ShotWay, consent: FullScreenConsent) -> Result<Image> {
         let permit = consent.require()?;
         way.take_screen(self.0.id, &permit)
     }

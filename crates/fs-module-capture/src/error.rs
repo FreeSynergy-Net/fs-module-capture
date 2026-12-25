@@ -44,6 +44,8 @@ pub enum ErrorCode {
     UnknownRedaction,
     /// The shipped redaction data is damaged.
     BadRedactionData,
+    /// The setting `refuse-takes-without-os-consent` is on and the way has no consent of the operating system.
+    NoOsConsent,
 }
 
 impl ErrorCode {
@@ -69,6 +71,7 @@ impl ErrorCode {
             ErrorCode::BadScreenPath => "E_BAD_SCREEN_PATH",
             ErrorCode::UnknownRedaction => "E_UNKNOWN_REDACTION",
             ErrorCode::BadRedactionData => "E_BAD_REDACTION_DATA",
+            ErrorCode::NoOsConsent => "E_NO_OS_CONSENT",
         }
     }
 }

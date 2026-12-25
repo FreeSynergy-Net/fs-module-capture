@@ -25,6 +25,9 @@ impl Spy {
 }
 
 impl CaptureSource for Spy {
+    fn consent_kind(&self) -> fs_module_capture::ConsentKind {
+        fs_module_capture::ConsentKind::Fake
+    }
     fn screens(&self) -> Result<Vec<ScreenInfo>> {
         self.inner.screens()
     }

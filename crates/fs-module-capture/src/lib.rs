@@ -49,7 +49,9 @@ mod xcap_source;
 mod zipper;
 
 pub use choice::{ChoiceKey, ScreenChoice, ShotChoice, WindowChoice};
-pub use consent::{FullScreenConsent, ScreenPermit, FULL_SCREEN_WARNING};
+pub use consent::{
+    ConsentKind, FullScreenConsent, ScreenPermit, TakeRules, Taken, FULL_SCREEN_WARNING,
+};
 pub use env::ShotEnv;
 pub use error::{CaptureError, ErrorCode, Result};
 pub use facts::{AppName, PixelSize, ScreenName, ShotFacts, WindowTitle};

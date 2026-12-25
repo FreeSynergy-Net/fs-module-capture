@@ -4,9 +4,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
 use fs_module_capture::{
-    CaptureSource, ErrorCode, FakeSource, FullScreenConsent, Image, ListedWay, Result, ScreenId,
-    ScreenInfo, ScreenPermit, ShotChoice, ShotEnv, ShotWay, ShotWays, WayName, WindowId,
-    WindowInfo,
+    CaptureSource, ConsentKind, ErrorCode, FakeSource, FullScreenConsent, Image, ListedWay, Result,
+    ScreenId, ScreenInfo, ScreenPermit, ShotChoice, ShotEnv, ShotWay, ShotWays, TakeRules, WayName,
+    WindowId, WindowInfo,
 };
 
 #[derive(Default)]
@@ -19,6 +19,9 @@ struct Taken {
 struct Spy(Arc<Taken>);
 
 impl CaptureSource for Spy {
+    fn consent_kind(&self) -> ConsentKind {
+        ConsentKind::Fake
+    }
     fn screens(&self) -> Result<Vec<ScreenInfo>> {
         FakeSource::standard().screens()
     }
@@ -131,7 +134,8 @@ fn rows_carry_key_and_facts() {
 }
 
 fn take(way: &dyn ShotWay, row: &dyn ShotChoice, consent: FullScreenConsent) -> Result<Image> {
-    row.take(way, consent)
+    row.take(way, consent, TakeRules::default())
+        .map(|t| t.image)
 }
 
 #[test]
@@ -179,6 +183,9 @@ fn a_screen_with_consent_is_captured() {
 struct Bare;
 
 impl ShotWay for Bare {
+    fn consent_kind(&self) -> ConsentKind {
+        ConsentKind::None
+    }
     fn name(&self) -> WayName {
         WayName::new("bare")
     }
@@ -199,7 +206,9 @@ fn the_port_refuses_what_a_way_cannot_take() {
     let window = listed.windows().unwrap();
     let screen = listed.screens().unwrap();
     for row in [&window[0], &screen[0]] {
-        let err = row.take(&Bare, FullScreenConsent::Confirmed).unwrap_err();
+        let err = row
+            .take(&Bare, FullScreenConsent::Confirmed, TakeRules::default())
+            .unwrap_err();
         assert_eq!(err.code(), ErrorCode::NoShotWay);
         assert!(err.message().contains("bare"));
         assert!(!err.message().contains("Notepad"), "no title in a refusal");

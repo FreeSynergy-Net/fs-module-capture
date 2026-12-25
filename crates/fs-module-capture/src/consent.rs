@@ -9,6 +9,7 @@
 //! Reason: a whole screen shows the contents of all programs, not only the one asked for.
 
 use crate::error::{CaptureError, ErrorCode, Result};
+use crate::image::Image;
 
 /// The warning to show whenever a whole screen is captured with consent.
 pub const FULL_SCREEN_WARNING: &str =
@@ -53,4 +54,65 @@ impl FullScreenConsent {
             )),
         }
     }
+}
+
+/// What kind of consent a take really had. Read from the way or source that took the picture, never from a claim.
+///
+/// Against the same operating-system user the consent of this module protects nothing; only the operating system's own
+/// dialog is a real consent, and on X11 there is none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ConsentKind {
+    /// The operating system asked the person itself (the Wayland portal dialog).
+    OsDialog,
+    /// Nobody asked: the pixels were read straight from the screen (X11, or a plain screen reader).
+    None,
+    /// A fixed test picture; no screen was read.
+    Fake,
+}
+
+impl ConsentKind {
+    /// The stable word of the kind, for records and texts.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ConsentKind::OsDialog => "os-dialog",
+            ConsentKind::None => "none",
+            ConsentKind::Fake => "fake",
+        }
+    }
+}
+
+/// The settings that rule a take. The default is the module's own default of every key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct TakeRules {
+    /// Setting `refuse-takes-without-os-consent` (default off): a take whose consent kind is `None` is refused.
+    pub refuse_takes_without_os_consent: bool,
+}
+
+impl TakeRules {
+    /// Refuses a way or source whose consent kind is `None`, when the setting is on. Asked BEFORE any pixel is read.
+    ///
+    /// # Errors
+    ///
+    /// `E_NO_OS_CONSENT` when the setting is on and the kind is `ConsentKind::None`.
+    pub fn check(self, kind: ConsentKind) -> Result<()> {
+        if self.refuse_takes_without_os_consent && kind == ConsentKind::None {
+            return Err(CaptureError::new(
+                ErrorCode::NoOsConsent,
+                "this way of taking a picture has no consent dialog of the operating system (X11), and the setting \
+                 `refuse-takes-without-os-consent` is on",
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// One finished take: the pixels and the kind of consent that was really given for them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Taken {
+    /// The picture.
+    pub image: Image,
+    /// The consent kind of the way that took it.
+    pub consent_kind: ConsentKind,
 }

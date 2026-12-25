@@ -2,7 +2,7 @@
 //!
 //! Pattern: Strategy – one exchangeable `CaptureSource` with fixed pictures.
 
-use crate::consent::ScreenPermit;
+use crate::consent::{ConsentKind, ScreenPermit};
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
 use crate::source::{CaptureSource, ScreenId, ScreenInfo, WindowId, WindowInfo};
@@ -58,6 +58,10 @@ fn colour(id: u64, base: u8) -> [u8; 4] {
 }
 
 impl CaptureSource for FakeSource {
+    fn consent_kind(&self) -> ConsentKind {
+        ConsentKind::Fake
+    }
+
     fn screens(&self) -> Result<Vec<ScreenInfo>> {
         Ok(self.screens.clone())
     }

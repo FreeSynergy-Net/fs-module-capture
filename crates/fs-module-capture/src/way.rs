@@ -7,7 +7,7 @@
 use std::fmt;
 
 use crate::choice::ShotChoice;
-use crate::consent::ScreenPermit;
+use crate::consent::{ConsentKind, ScreenPermit};
 use crate::env::ShotEnv;
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
@@ -35,6 +35,9 @@ impl WayName {
 pub trait ShotWay: fmt::Debug + Send + Sync {
     /// Which way this is.
     fn name(&self) -> WayName;
+
+    /// The kind of consent a picture of this way really has. No default: every way says it.
+    fn consent_kind(&self) -> ConsentKind;
 
     /// Can this way work in this session?
     fn offered(&self, env: &ShotEnv) -> bool;

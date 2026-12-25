@@ -5,3 +5,6 @@ capture.help.list = Listet die Aufnahmen des Aufnahme-Ordners.
 capture.empty = Noch keine Aufnahmen. Sie liegen im Aufnahme-Ordner dieser Person. Die erste Aufnahme: fs-capture-take shot --title "Teil eines Fenstertitels". Unter Wayland ist nur der ganze Bildschirm möglich: fs-capture-take shot --primary --full-screen
 capture.taken.where = Die Aufnahme liegt im Aufnahme-Ordner: {$folder}
 capture.portal.system-copy = Das System behält außerdem eine eigene Kopie dieser Aufnahme dort, wo sein Bildschirmfoto-Dienst sie abgelegt hat: {$path}. Dieses Modul verschiebt oder löscht diese Datei nie.
+capture.consent.x11-none = Unter X11 gibt es keinen Zustimmungsdialog des Betriebssystems: jedes Programm derselben Person kann ohne Nachfrage ein Bild des Bildschirms machen, auch dieses Modul. Nur der Portal-Dialog unter Wayland ist die eigene Zustimmung des Betriebssystems.
+setting-label-module.capture.refuse-takes-without-os-consent = Aufnahmen ohne Zustimmung des Betriebssystems ablehnen
+setting-about-module.capture.refuse-takes-without-os-consent = Wenn an, wird nur dann aufgenommen, wenn das Betriebssystem selbst fragt (der Portal-Dialog unter Wayland). Unter X11 gibt es diesen Dialog nicht, daher wird jede Aufnahme abgelehnt.

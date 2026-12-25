@@ -1,2 +1,10 @@
 version = "0.1"
-setting = []
+
+# A take is refused when no consent dialog of the operating system stands in front of it (X11 has none). Off by default.
+[[setting]]
+owner = "module.capture"
+key = "module.capture.refuse-takes-without-os-consent"
+label = "setting-label-module.capture.refuse-takes-without-os-consent"
+about = "setting-about-module.capture.refuse-takes-without-os-consent"
+schema = { type = "boolean", default = false }
+group = "privacy"

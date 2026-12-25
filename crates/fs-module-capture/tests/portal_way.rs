@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use fs_module_capture::{
     CaptureSource, ErrorCode, FakeSource, FullScreenConsent, Image, ListedWay, PortalAsk,
-    PortalRequest, PortalWay, Result, ShotEnv, ShotWay, ShotWays, WayName,
+    PortalRequest, PortalWay, Result, ShotEnv, ShotWay, ShotWays, TakeRules, WayName,
 };
 
 #[derive(Default)]
@@ -97,7 +97,10 @@ fn the_window_list_is_one_row_that_asks_the_system_and_there_is_no_screen_row() 
 fn taking_the_row_opens_one_interactive_dialog_and_needs_no_whole_screen_consent() {
     let (way, asked) = portal(false);
     let row = way.windows().unwrap().remove(0);
-    let image = row.take(&way, FullScreenConsent::Denied).unwrap();
+    let image = row
+        .take(&way, FullScreenConsent::Denied, TakeRules::default())
+        .unwrap()
+        .image;
     assert_eq!((image.width(), image.height()), (4, 3));
     assert_eq!(asked.calls.load(Ordering::SeqCst), 1);
     assert_eq!(
@@ -116,7 +119,9 @@ fn a_request_cannot_be_made_non_interactive() {
 fn a_dialog_the_person_closes_is_a_clear_error_and_no_picture() {
     let (way, asked) = portal(true);
     let row = way.windows().unwrap().remove(0);
-    let err = row.take(&way, FullScreenConsent::Denied).unwrap_err();
+    let err = row
+        .take(&way, FullScreenConsent::Denied, TakeRules::default())
+        .unwrap_err();
     assert_eq!(err.code(), ErrorCode::Backend);
     assert_eq!(asked.calls.load(Ordering::SeqCst), 1);
 }

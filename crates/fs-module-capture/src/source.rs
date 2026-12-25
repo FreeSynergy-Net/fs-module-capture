@@ -2,7 +2,7 @@
 //!
 //! Pattern: Ports and Adapters – the port every picture backend implements.
 
-use crate::consent::ScreenPermit;
+use crate::consent::{ConsentKind, ScreenPermit};
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
 
@@ -64,6 +64,9 @@ impl WindowInfo {
 /// Source of pictures. Backends implement this; callers only use this trait,
 /// so the backend can be replaced (for example by a Wayland portal source).
 pub trait CaptureSource {
+    /// The kind of consent a picture of this source really has. No default: every source says it.
+    fn consent_kind(&self) -> ConsentKind;
+
     /// Lists the screens.
     ///
     /// # Errors
