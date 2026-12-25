@@ -19,6 +19,8 @@ xcap = ["dep:xcap"]
 session = ["dep:fs-lib-a11y", "dep:toml"]
 # The Wayland way (CAP-2): the system's own screenshot dialog over the XDG desktop portal (local D-Bus only, always interactive).
 portal = ["dep:ashpd", "dep:futures-lite"]
+# The fixed-picture source for tests (`FakeSource`, `ConsentKind::Fake`). Never in `default`; a RELEASE build with it is a compile error (lib.rs).
+testing = []
 
 [dependencies]
 png = "=0.18.1"
@@ -40,4 +42,4 @@ tempfile = "3"
 # Only for the parity test (tests/folder_parity.rs): the folder rule of the service stack and ours must stay equal. Never in a normal build.
 fs-rpc = { version = "0.17", registry = "freesynergy" }
 # Own tests and clippy of the workspace keep the xcap adapter in the build (a path dev-dependency on itself is dropped when packaged).
-fs-module-capture = { path = ".", features = ["xcap", "session"] }
+fs-module-capture = { path = ".", features = ["xcap", "session", "testing"] }

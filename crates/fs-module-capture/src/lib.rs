@@ -2,13 +2,14 @@
 //! bundled as ZIP. Built with help from Claude (AI).
 //!
 //! The picture source is the trait [`CaptureSource`]. The `xcap` adapter
-//! (feature `xcap`, opt-in) is one implementation; [`FakeSource`]
-//! delivers fixed pictures for tests. No type of the backend appears in this API.
+//! (feature `xcap`, opt-in) is one implementation; `FakeSource`
+//! (feature `testing`, never a default, a compile error in a release build) delivers fixed pictures for tests. No type of the backend appears in this API.
 //!
 //! [`ShotWays`] picks, per session, the one [`ShotWay`] that gets the pixels; [`ListedWay`] is a
 //! way over any [`CaptureSource`].
 //!
 //! ```
+//! # #[cfg(feature = "testing")] {
 //! use fs_module_capture::{FakeSource, CaptureSource, FullScreenConsent, Session};
 //! # let dir = std::env::temp_dir().join(format!("fs-module-capture-doc-{}", std::process::id()));
 //! let source = FakeSource::standard();
@@ -17,15 +18,23 @@
 //! let entry = session.add_screen(&source, primary.id, FullScreenConsent::Confirmed).unwrap();
 //! assert_eq!(entry.nr, 1);
 //! # std::fs::remove_dir_all(&dir).unwrap();
+//! # }
 //! ```
 
 #![forbid(unsafe_code)]
+
+// The fixed-picture source must never reach a shipped build: a release build with `testing` does not compile.
+#[cfg(all(feature = "testing", not(debug_assertions)))]
+compile_error!(
+    "the feature `testing` (the fake picture source) must not be enabled in a release build"
+);
 
 mod choice;
 mod consent;
 mod env;
 mod error;
 mod facts;
+#[cfg(feature = "testing")]
 mod fake;
 mod folder;
 mod image;
@@ -55,6 +64,7 @@ pub use consent::{
 pub use env::ShotEnv;
 pub use error::{CaptureError, ErrorCode, Result};
 pub use facts::{AppName, PixelSize, ScreenName, ShotFacts, WindowTitle};
+#[cfg(feature = "testing")]
 pub use fake::FakeSource;
 pub use folder::{default_folder, folder_from};
 pub use image::Image;

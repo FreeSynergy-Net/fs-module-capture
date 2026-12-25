@@ -13,7 +13,7 @@ repository `fs-capture`; the command line is the second binary `fs-capture-take`
 Two crates:
 
 - `fs-module-capture` - the library. The picture source is the trait `CaptureSource`; the `xcap`
-  adapter (feature `xcap`, opt-in) is one implementation, `FakeSource` gives fixed pictures
+  adapter (feature `xcap`, opt-in) is one implementation, `FakeSource` (feature `testing`, never a default, a compile error in a release build) gives fixed pictures
   for tests. No type of the backend crate is part of the API.
   `ShotWays` picks the first `ShotWay` offered in the session; `ListedWay` is a way over a `CaptureSource`.
 - `fs-capture-take` - the short-lived screen binary (crate `fs-capture-take`, moved here from the retired tool repository). It is the only code that takes a picture; the always-on service links none of it (`scripts/ci-no-screen-code.sh`).

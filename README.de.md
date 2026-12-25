@@ -13,7 +13,7 @@ repo `fs-capture` hierher verschoben; die Kommandozeile ist die zweite Programmd
 Zwei crates:
 
 - `fs-module-capture` - die Bibliothek. Die Bildquelle ist der Trait `CaptureSource`; der
-  `xcap`-Adapter (Feature `xcap`, Standard) ist eine Implementierung, `FakeSource` liefert feste
+  `xcap`-Adapter (Feature `xcap`, Standard) ist eine Implementierung, `FakeSource` (Feature `testing`, nie Standard, im Release-Build ein Compile-Fehler) liefert feste
   Bilder für Tests. Kein Typ des Backend-crates gehört zur API.
 - `fs-capture-take` - die kurzlebige Bildschirm-Programmdatei (Crate `fs-capture-take`, aus dem stillgelegten Werkzeug-Repository hierher verschoben). Nur sie macht Aufnahmen; der Dauerdienst bindet nichts davon ein (`scripts/ci-no-screen-code.sh`).
 

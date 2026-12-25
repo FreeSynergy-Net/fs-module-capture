@@ -22,3 +22,5 @@ fs-module-capture = { path = "../fs-module-capture", version = "0.0.11", default
 
 [dev-dependencies]
 tempfile = "3"
+# The unit tests of run.rs take pictures from the fixed-picture source (a release build with this feature is a compile error).
+fs-module-capture = { path = "../fs-module-capture", features = ["testing"] }

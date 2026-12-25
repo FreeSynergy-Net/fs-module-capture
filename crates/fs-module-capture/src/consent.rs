@@ -67,7 +67,8 @@ pub enum ConsentKind {
     OsDialog,
     /// Nobody asked: the pixels were read straight from the screen (X11, or a plain screen reader).
     None,
-    /// A fixed test picture; no screen was read.
+    /// A fixed test picture; no screen was read. Only exists with the feature `testing`.
+    #[cfg(feature = "testing")]
     Fake,
 }
 
@@ -78,6 +79,7 @@ impl ConsentKind {
         match self {
             ConsentKind::OsDialog => "os-dialog",
             ConsentKind::None => "none",
+            #[cfg(feature = "testing")]
             ConsentKind::Fake => "fake",
         }
     }
