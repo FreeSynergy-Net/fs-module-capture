@@ -63,6 +63,9 @@ impl WindowInfo {
 
 /// Source of pictures. Backends implement this; callers only use this trait,
 /// so the backend can be replaced (for example by a Wayland portal source).
+///
+/// A take returns the pixels (an owned [`Image`]) and nothing else: no path, no stream, no iterator of frames.
+/// Writing the picture down is the job of the caller (the store code of `Session`), never of a source.
 pub trait CaptureSource {
     /// The kind of consent a picture of this source really has. No default: every source says it.
     fn consent_kind(&self) -> ConsentKind;
