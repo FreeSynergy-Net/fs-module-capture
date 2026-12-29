@@ -127,3 +127,20 @@ fn a_family_without_a_screen_way_is_away_before_anything_runs() {
     assert_eq!(answer.expect_err("away").code(), "screen-no-screen");
     assert!(sink.0.borrow().is_empty());
 }
+
+#[test]
+fn the_png_encoder_round_trips_and_carries_no_text_chunk() {
+    use fs_capture_natives::PngEncoder;
+    let pixels = Pixels::new(2, 1, vec![1, 2, 3, 255, 4, 5, 6, 255]).expect("pixels");
+    let bytes = PngEncoder.encode(&pixels).expect("png");
+    assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+    for chunk in [&b"tEXt"[..], b"zTXt", b"iTXt"] {
+        assert!(
+            !bytes.windows(4).any(|window| window == chunk),
+            "no text chunk"
+        );
+    }
+    let back = fs_format_png::read(&bytes).expect("read").raster;
+    assert_eq!(back.bytes(), pixels.rgba());
+    assert_eq!(PngEncoder.media_type(), "image/png");
+}

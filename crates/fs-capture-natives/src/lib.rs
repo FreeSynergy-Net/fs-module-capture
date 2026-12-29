@@ -9,9 +9,11 @@
 #![warn(clippy::pedantic)]
 
 mod fault;
+mod png;
 mod ports;
 mod take;
 
 pub use fault::TakeFault;
+pub use png::PngEncoder;
 pub use ports::{BlobSink, Dropped, EncodeFailed, Encoder, Redacted, Redactor, StoreFailed};
 pub use take::{take, Taken};

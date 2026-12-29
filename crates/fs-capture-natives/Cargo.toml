@@ -11,6 +11,8 @@ authors = ["FreeSynergy <support@freesynergy.net>"]
 
 [dependencies]
 fs-os-contract = { version = "0.1.0", registry = "freesynergy" }
+fs-format-png = { version = "0.1.0", registry = "freesynergy" }
+fs-object-raster = { version = "0.1.0", registry = "freesynergy" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fs_os_fake)'] }
