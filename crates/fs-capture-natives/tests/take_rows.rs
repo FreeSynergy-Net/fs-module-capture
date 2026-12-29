@@ -6,7 +6,9 @@
 
 use std::cell::RefCell;
 
-use fs_capture_natives::{BlobSink, Dropped, Encoder, Redacted, Redactor, TakeFault, take};
+use fs_capture_natives::{
+    take, BlobSink, Dropped, EncodeFailed, Encoder, Redacted, Redactor, StoreFailed, TakeFault,
+};
 use fs_os_contract::kit::{FakeScreen, Window};
 use fs_os_contract::{
     ConsentRequest, Pixels, Refusal, ScreenTarget, ScreenWays, TakeId, WindowFacts, WindowGrab,
@@ -17,8 +19,12 @@ struct Cover(u32);
 
 impl Redactor for Cover {
     fn redact(&self, _target: ScreenTarget, pixels: &Pixels) -> Result<Redacted, Dropped> {
-        let black = Pixels::new(pixels.width(), pixels.height(), vec![0; pixels.rgba().len()])
-            .expect("same size");
+        let black = Pixels::new(
+            pixels.width(),
+            pixels.height(),
+            vec![0; pixels.rgba().len()],
+        )
+        .expect("same size");
         Ok(Redacted {
             pixels: black,
             count: self.0,
@@ -40,7 +46,7 @@ impl Encoder for Plain {
     fn media_type(&self) -> &'static str {
         "image/x-test"
     }
-    fn encode(&self, pixels: &Pixels) -> Result<Vec<u8>, ()> {
+    fn encode(&self, pixels: &Pixels) -> Result<Vec<u8>, EncodeFailed> {
         Ok(pixels.rgba().to_vec())
     }
 }
@@ -50,7 +56,7 @@ struct Sink(RefCell<Vec<Vec<u8>>>);
 
 impl BlobSink for Sink {
     type Reference = usize;
-    fn store(&self, bytes: &[u8], _media_type: &str) -> Result<usize, ()> {
+    fn store(&self, bytes: &[u8], _media_type: &str) -> Result<usize, StoreFailed> {
         self.0.borrow_mut().push(bytes.to_vec());
         Ok(self.0.borrow().len())
     }
@@ -85,13 +91,22 @@ fn a_take_stores_only_the_redacted_bytes_and_answers_the_reference_and_claims() 
     assert_eq!(taken.redactions, 3);
     let stored = sink.0.borrow();
     assert_eq!(stored.len(), 1);
-    assert!(stored[0].iter().all(|byte| *byte == 0), "the grey 200 never reaches the sink");
+    assert!(
+        stored[0].iter().all(|byte| *byte == 0),
+        "the grey 200 never reaches the sink"
+    );
 }
 
 #[test]
 fn a_person_saying_no_stores_nothing() {
     let sink = Sink::default();
-    let answer = take(&screen().person_refuses(), &request(), &Cover(0), &Plain, &sink);
+    let answer = take(
+        &screen().person_refuses(),
+        &request(),
+        &Cover(0),
+        &Plain,
+        &sink,
+    );
     assert_eq!(answer.expect_err("refused").code(), "screen-not-trusted");
     assert!(sink.0.borrow().is_empty());
 }

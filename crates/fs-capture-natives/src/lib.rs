@@ -13,5 +13,5 @@ mod ports;
 mod take;
 
 pub use fault::TakeFault;
-pub use ports::{BlobSink, Dropped, Encoder, Redacted, Redactor};
-pub use take::{Taken, take};
+pub use ports::{BlobSink, Dropped, EncodeFailed, Encoder, Redacted, Redactor, StoreFailed};
+pub use take::{take, Taken};

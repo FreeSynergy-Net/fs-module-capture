@@ -17,6 +17,14 @@ pub struct Redacted {
     pub count: u32,
 }
 
+/// The pixels cannot be encoded (size or format).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EncodeFailed;
+
+/// The store refused (ceiling, no seam).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StoreFailed;
+
 /// Covers password fields and secret-marked nodes of the target.
 pub trait Redactor {
     /// The redacted pixels, or `Dropped` when a place cannot be covered.
@@ -34,8 +42,8 @@ pub trait Encoder {
     /// The encoded bytes.
     ///
     /// # Errors
-    /// `Err(())` when the pixels cannot be encoded (size or format).
-    fn encode(&self, pixels: &Pixels) -> Result<Vec<u8>, ()>;
+    /// [`EncodeFailed`] when the pixels cannot be encoded.
+    fn encode(&self, pixels: &Pixels) -> Result<Vec<u8>, EncodeFailed>;
 }
 
 /// The host's content store: the only place bytes go.
@@ -46,6 +54,6 @@ pub trait BlobSink {
     /// Stores the bytes and answers their reference.
     ///
     /// # Errors
-    /// `Err(())` when the store refuses (ceiling, no seam).
-    fn store(&self, bytes: &[u8], media_type: &str) -> Result<Self::Reference, ()>;
+    /// [`StoreFailed`] when the store refuses.
+    fn store(&self, bytes: &[u8], media_type: &str) -> Result<Self::Reference, StoreFailed>;
 }

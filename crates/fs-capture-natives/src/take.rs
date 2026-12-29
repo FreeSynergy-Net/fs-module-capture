@@ -2,7 +2,7 @@
 //!
 //! Pattern: Template Method - the order is fixed here and nowhere else; each step can only refuse, and a refusal stops the take before the next step runs.
 
-use fs_os_contract::{ConsentKind, ConsentRequest, ScreenPart, ask_consent, grab};
+use fs_os_contract::{ask_consent, grab, ConsentKind, ConsentRequest, ScreenPart};
 
 use crate::fault::TakeFault;
 use crate::ports::{BlobSink, Encoder, Redactor};
@@ -41,10 +41,10 @@ where
         .map_err(|_| TakeFault::Dropped)?;
     let bytes = encoder
         .encode(&redacted.pixels)
-        .map_err(|()| TakeFault::Encode)?;
+        .map_err(|_| TakeFault::Encode)?;
     let blob = sink
         .store(&bytes, encoder.media_type())
-        .map_err(|()| TakeFault::Store)?;
+        .map_err(|_| TakeFault::Store)?;
     Ok(Taken {
         blob,
         consent: picture.consent(),
