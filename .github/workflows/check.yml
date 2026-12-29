@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   check:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@096512a87893327a9555f7a17b321281b23f35f1
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@07eef3e2883abc94a9e9ce7e892827115413bd14
     with:
       # Linux build libraries for xcap (the list proven in fs-capture)
       apt-packages: "pkg-config libclang-dev libwayland-dev libpipewire-0.3-dev libspa-0.2-dev libxcb1-dev libxcb-randr0-dev libdbus-1-dev libegl-dev libgbm-dev"

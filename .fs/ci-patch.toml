@@ -1,0 +1,8 @@
+# CI patch by sha (tool step for a branch; NEVER on a landing head): the OS contract with the screen part and the registry crates of 0.4.0.
+[registries.freesynergy]
+index = "https://github.com/FreeSynergy-Net/fs-crates"
+
+[patch.freesynergy]
+fs-os-contract = { git = "https://github.com/FreeSynergy-Net/fs-os-root", rev = "8fe76e051ad13b74861b98573c876e7fef928061" }
+fs-core-value = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
+fs-core-time = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
