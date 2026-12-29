@@ -1,0 +1,16 @@
+[package]
+name = "fs-capture-natives"
+description = "The native step of the word capture.take: ask the person, grab one window or screen through the OS contract, redact, encode, store the blob and answer only its reference; pixels never leave this function"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+edition = "2021"
+rust-version = "1.95"
+publish = false
+authors = ["FreeSynergy <support@freesynergy.net>"]
+
+[dependencies]
+fs-os-contract = { version = "0.1.0", registry = "freesynergy" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fs_os_fake)'] }
