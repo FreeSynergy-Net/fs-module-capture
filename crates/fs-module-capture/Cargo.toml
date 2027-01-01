@@ -19,6 +19,8 @@ xcap = ["dep:xcap"]
 session = ["dep:fs-lib-a11y", "dep:toml"]
 # The Wayland way (CAP-2): the system's own screenshot dialog over the XDG desktop portal (local D-Bus only, always interactive).
 portal = ["dep:ashpd", "dep:futures-lite"]
+# The active-window way (Plasma Wayland): the desktop's own screenshot program `spectacle` run as a child process (no new dependency).
+spectacle = []
 
 [dependencies]
 png = "=0.18.1"

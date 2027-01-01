@@ -33,6 +33,12 @@ impl ChoiceKey {
         ChoiceKey("portal:ask".to_owned())
     }
 
+    /// The key of the one row of the active-window way ("the active window after the delay").
+    #[must_use]
+    pub fn active_ask() -> Self {
+        ChoiceKey("active:ask".to_owned())
+    }
+
     /// The text of the key.
     #[must_use]
     pub fn as_str(&self) -> &str {

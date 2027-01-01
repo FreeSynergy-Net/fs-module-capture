@@ -21,6 +21,7 @@
 
 #![forbid(unsafe_code)]
 
+mod active_window;
 mod choice;
 mod consent;
 mod env;
@@ -34,6 +35,8 @@ mod listed;
 mod naming;
 mod no_follow;
 mod png_io;
+#[cfg(any(all(feature = "portal", unix), all(feature = "spectacle", unix)))]
+mod png_read;
 mod portal;
 #[cfg(all(feature = "portal", unix))]
 mod portal_ashpd;
@@ -43,11 +46,14 @@ mod redaction;
 mod screen_path;
 mod session;
 mod source;
+#[cfg(all(feature = "spectacle", unix))]
+mod spectacle_run;
 mod way;
 #[cfg(feature = "xcap")]
 mod xcap_source;
 mod zipper;
 
+pub use active_window::{ActiveWindowRun, ActiveWindowWay, Delay};
 pub use choice::{ChoiceKey, ScreenChoice, ShotChoice, WindowChoice};
 pub use consent::{FullScreenConsent, ScreenPermit, FULL_SCREEN_WARNING};
 pub use env::ShotEnv;
@@ -73,6 +79,8 @@ pub use redaction::{
 pub use screen_path::ScreenPath;
 pub use session::{Session, MAX_PICTURE_BYTES};
 pub use source::{CaptureSource, ScreenId, ScreenInfo, WindowId, WindowInfo};
+#[cfg(all(feature = "spectacle", unix))]
+pub use spectacle_run::SpectacleRun;
 pub use way::{ShotWay, ShotWays, WayName};
 #[cfg(feature = "xcap")]
 pub use xcap_source::XcapSource;
