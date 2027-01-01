@@ -23,6 +23,7 @@
 
 mod active_window;
 mod choice;
+mod clock;
 mod consent;
 mod env;
 mod error;
@@ -55,6 +56,7 @@ mod zipper;
 
 pub use active_window::{ActiveWindowRun, ActiveWindowWay, Delay};
 pub use choice::{ChoiceKey, ScreenChoice, ShotChoice, WindowChoice};
+pub use clock::{parse_instant, Clock, FixedClock, SystemClock};
 pub use consent::{FullScreenConsent, ScreenPermit, FULL_SCREEN_WARNING};
 pub use env::ShotEnv;
 pub use error::{CaptureError, ErrorCode, Result};

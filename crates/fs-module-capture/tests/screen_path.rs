@@ -8,7 +8,7 @@ use fs_module_capture::{
 fn entry(path: Option<ScreenPath>) -> Entry {
     Entry {
         nr: 1,
-        time: fs_kernel_types::Utc::from_millis(0),
+        time: fs_core_time::Utc::from_millis(0),
         kind: Kind::Window,
         title: "About".into(),
         app_name: "app".into(),
@@ -88,7 +88,7 @@ fn an_instant_a_list_cannot_hold_is_refused_at_the_write_and_the_list_on_disk_st
     let bad = Entry {
         nr: 2,
         // year 10000: no calendar year 0-9999 shows it
-        time: fs_kernel_types::Utc::from_millis(253_402_300_800_000),
+        time: fs_core_time::Utc::from_millis(253_402_300_800_000),
         ..entry(None)
     };
     let refused = format_index(&[good.clone(), bad]).unwrap_err();

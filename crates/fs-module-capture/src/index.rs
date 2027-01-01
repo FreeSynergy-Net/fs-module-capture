@@ -8,7 +8,7 @@
 
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::screen_path::ScreenPath;
-use fs_kernel_types::Utc;
+use fs_core_time::Utc;
 
 /// File name of the list inside the session folder.
 pub const INDEX_FILE: &str = "index.tsv";
@@ -198,7 +198,7 @@ fn bad(line_no: usize, why: &str) -> CaptureError {
 /// The instant of an index line: the canonical text of `Utc` (`2026-11-23T10:15:00.000Z`), or a whole-second text of an index written
 /// before (`2026-11-23T10:15:00Z`). Anything else is not an instant.
 fn parse_time(s: &str) -> Option<Utc> {
-    Utc::parse(s).ok()
+    crate::clock::parse_instant(s)
 }
 
 /// Reads the list back. Damaged lines are an error, not silently skipped.

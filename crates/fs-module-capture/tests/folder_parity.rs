@@ -1,14 +1,6 @@
-//! Pattern: Contract test – the capture folder of this library is the data folder that the service stack (`fs_rpc`) gives for the same program.
+//! Pattern: Contract test – the rule of the capture folder (the parity with the service stack is tested in the service crate, which carries `fs_rpc`).
 
-use fs_module_capture::{default_folder, folder_from};
-
-#[test]
-fn the_default_folder_is_the_data_folder_of_the_service_stack() {
-    assert_eq!(
-        default_folder(),
-        fs_rpc::default_data_dir("modules/capture")
-    );
-}
+use fs_module_capture::folder_from;
 
 #[test]
 fn a_look_up_without_a_data_folder_gives_none() {

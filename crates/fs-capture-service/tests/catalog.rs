@@ -35,7 +35,7 @@ fn the_form_agrees_with_forms_txt_and_with_the_records() {
     // every declared field is a value of a record, and no record has an undeclared one
     let record = tile(&Entry {
         nr: 1,
-        time: fs_kernel_types::Utc::from_millis(0),
+        time: fs_core_time::Utc::from_millis(0),
         kind: Kind::Window,
         title: "t".into(),
         app_name: "a".into(),

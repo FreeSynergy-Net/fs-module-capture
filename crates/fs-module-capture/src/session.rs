@@ -6,6 +6,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
+use crate::clock::{Clock, SystemClock};
 use crate::consent::FullScreenConsent;
 use crate::error::{CaptureError, ErrorCode, Result};
 use crate::image::Image;
@@ -16,7 +17,6 @@ use crate::png_io::encode_png;
 use crate::screen_path::ScreenPath;
 use crate::source::{CaptureSource, ScreenId, WindowId};
 use crate::zipper::bundle_zip;
-use fs_kernel_types::{Clock, SystemClock};
 
 /// The largest picture [`Session::picture`] hands out.
 pub const MAX_PICTURE_BYTES: u64 = 64 * 1024 * 1024;

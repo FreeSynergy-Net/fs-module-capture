@@ -6,7 +6,8 @@
 use std::fs;
 use std::io::Read;
 
-use fs_kernel_types::{FixedClock, Utc};
+use fs_core_time::Utc;
+use fs_module_capture::FixedClock;
 use fs_module_capture::{
     parse_index, CaptureSource, ErrorCode, FakeSource, FullScreenConsent, ScreenId, Session,
     WindowId, INDEX_FILE,

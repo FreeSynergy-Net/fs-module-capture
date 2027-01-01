@@ -1,9 +1,9 @@
-//! The one instant of the module: `fs_kernel_types::Utc` in the list, `compact_stamp` in file names.
+//! The one instant of the module: `fs_core_time::Utc` in the list, `compact_stamp` in file names.
 //!
 //! Pattern: Specification test over the text forms of an instant.
 
-use fs_kernel_types::Utc;
-use fs_module_capture::compact_stamp;
+use fs_core_time::Utc;
+use fs_module_capture::{compact_stamp, parse_instant};
 
 #[test]
 fn time_formats() {
@@ -23,13 +23,13 @@ fn time_formats() {
     );
     // an index written before keeps whole seconds: the instant of a line is read from both texts
     assert_eq!(
-        Utc::parse("2026-11-23T10:15:00Z")
+        parse_instant("2026-11-23T10:15:00Z")
             .expect("whole seconds")
             .millis(),
         1_795_428_900_000
     );
     assert_eq!(
-        Utc::parse("2026-11-23T10:15:00.000Z")
+        parse_instant("2026-11-23T10:15:00.000Z")
             .expect("millis")
             .millis(),
         1_795_428_900_000

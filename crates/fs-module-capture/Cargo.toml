@@ -27,10 +27,10 @@ png = "=0.18.1"
 zip = { version = "=9.8.1", default-features = false, features = ["deflate"] }
 xcap = { version = "=0.9.11", optional = true }
 fs-lib-a11y = { version = "0.0.1", registry = "freesynergy", optional = true }
-fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-core-time = { version = "0.5", registry = "freesynergy" }
 toml = { version = "=1.2.2", optional = true }
 
-# The open flags that refuse a link (already in the graph of the service through fs-rpc).
+# The open flags that refuse a link.
 [target.'cfg(unix)'.dependencies]
 # the portal is a Linux desktop service: no ashpd or zbus on Windows (the feature is then empty); the same `async-io` runtime as xcap's own ashpd, so the two never clash
 ashpd = { version = "=0.14.3", optional = true, default-features = false, features = ["async-io", "screenshot"] }
@@ -39,7 +39,5 @@ rustix = { version = "1", default-features = false, features = ["std", "fs"] }
 
 [dev-dependencies]
 tempfile = "3"
-# Only for the parity test (tests/folder_parity.rs): the folder rule of the service stack and ours must stay equal. Never in a normal build.
-fs-rpc = { version = "0.17", registry = "freesynergy" }
 # Own tests and clippy of the workspace keep the xcap adapter in the build (a path dev-dependency on itself is dropped when packaged).
 fs-module-capture = { path = ".", features = ["xcap", "session"] }
